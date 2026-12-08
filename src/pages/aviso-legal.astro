@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Pendiente from '../components/Pendiente.astro';
+---
+
+<Base title="Aviso legal" description="Aviso legal de M&G Websites.">
+  <PageHero title="Aviso legal" />
+  <section class="section">
+    <div class="container">
+      <div class="legal">
+        <p>
+          En cumplimiento de la Ley 34/2002, de Servicios de la Sociedad de la Información y de Comercio
+          Electrónico (LSSI-CE), se informa de los datos identificativos del titular de esta web.
+        </p>
+        <Pendiente id="datosLegales" bloque />
+        <p>Texto completo pendiente de redactar y revisar antes de publicar la web.</p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .legal {
+    max-width: 760px;
+    display: grid;
+    gap: var(--space-5);
+  }
+</style>

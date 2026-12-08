@@ -1,0 +1,141 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Pendiente from '../components/Pendiente.astro';
+import Faq from '../components/Faq.astro';
+import { faq, pasos } from '../data/contenido';
+import { site } from '../data/site';
+
+const { email } = site.contacto;
+const asunto = encodeURIComponent('Presupuesto para mi web');
+const preguntasClave = faq.filter((p) =>
+  ['¿Cuánto cuesta una web?', '¿El dominio y el alojamiento son míos?', '¿Tengo que contratar mantenimiento con vosotros?'].includes(p.pregunta),
+);
+---
+
+<Base
+  title="Pide presupuesto"
+  description="Cuéntanos qué hace tu negocio y te preparamos un presupuesto personalizado, sin compromiso."
+>
+  <PageHero
+    eyebrow="Contacto"
+    title="Pide presupuesto"
+    lead="Cuéntanos qué hace tu negocio y qué necesitas. Estudiamos tu proyecto y te enviamos un presupuesto personalizado, sin compromiso."
+  />
+
+  <section class="section" aria-labelledby="como-contactar">
+    <div class="container contact">
+      <div class="contact__main">
+        <h2 id="como-contactar">Escríbenos</h2>
+
+        <div class="channel">
+          <h3>Correo</h3>
+          {
+            email ? (
+              <>
+                <p>Es la forma más directa de contarnos tu proyecto.</p>
+                <a class="btn btn--primary" href={`mailto:${email}?subject=${asunto}`}>
+                  Escribir a {email}
+                </a>
+              </>
+            ) : (
+              <>
+                <p>Será el canal de contacto inicial.</p>
+                <Pendiente id="email" />
+              </>
+            )
+          }
+        </div>
+
+        <div class="channel channel--pendiente">
+          <h3>Formulario de presupuesto</h3>
+          <p>Un formulario breve para contarnos tu proyecto sin salir de la web.</p>
+          <Pendiente id="formulario" />
+        </div>
+
+        <div class="channel channel--pendiente">
+          <h3>WhatsApp</h3>
+          <Pendiente id="whatsapp" />
+        </div>
+      </div>
+
+      <aside class="contact__aside" aria-labelledby="que-contarnos">
+        <h2 id="que-contarnos">Qué nos ayuda saber</h2>
+        <ul class="checklist">
+          <li>A qué se dedica tu negocio y dónde está.</li>
+          <li>Si ya tienes web, redes o fichas en mapas.</li>
+          <li>Qué te gustaría que consiguiera tu web.</li>
+          <li>Si tienes fechas en mente.</li>
+        </ul>
+        <p class="contact__note">No hace falta tenerlo todo claro: lo vemos juntos.</p>
+
+        <h3 class="contact__next">Qué pasa después</h3>
+        <ol class="mini-steps">
+          {pasos.slice(1).map((p) => <li><strong>{p.titulo}.</strong> {p.resumen}</li>)}
+        </ol>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section section--alt" aria-labelledby="dudas">
+    <div class="container">
+      <div class="section__head">
+        <h2 id="dudas">Antes de escribirnos</h2>
+      </div>
+      <Faq preguntas={preguntasClave} />
+      <p class="more"><a class="link-arrow" href="/como-trabajamos/#faq">Más preguntas frecuentes</a></p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .contact {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: var(--space-7);
+    align-items: start;
+  }
+  .channel {
+    padding: var(--space-5) 0;
+    border-top: 1px solid var(--border);
+  }
+  .channel h3 {
+    font-size: var(--fs-lg);
+    margin-bottom: var(--space-2);
+  }
+  .channel p {
+    color: var(--text-soft);
+  }
+  .contact__aside {
+    padding: var(--space-6);
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+  }
+  .contact__aside h2 {
+    font-size: var(--fs-xl);
+  }
+  .contact__note {
+    margin-top: var(--space-4);
+    color: var(--text-soft);
+    font-size: var(--fs-sm);
+  }
+  .contact__next {
+    margin-top: var(--space-6);
+    font-size: var(--fs-lg);
+  }
+  .mini-steps {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    color: var(--text-soft);
+  }
+  .more {
+    margin-top: var(--space-5);
+  }
+  @media (max-width: 860px) {
+    .contact {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

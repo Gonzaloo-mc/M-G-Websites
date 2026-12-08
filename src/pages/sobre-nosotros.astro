@@ -1,0 +1,95 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Pendiente from '../components/Pendiente.astro';
+import CtaFinal from '../components/CtaFinal.astro';
+---
+
+<Base
+  title="Sobre nosotros"
+  description="Somos Gonzalo y Mauro: diseñamos webs para negocios de cualquier sector, empezando por Guadalajara."
+>
+  <PageHero
+    eyebrow="Sobre nosotros"
+    title="Somos Gonzalo y Mauro"
+    lead="Diseñamos webs para negocios, empezando por Guadalajara. Hablas directamente con quienes diseñan y construyen tu web."
+  />
+
+  <section class="section" aria-labelledby="equipo">
+    <div class="container">
+      <h2 id="equipo" class="visually-hidden">El equipo</h2>
+      <div class="people">
+        <article class="person">
+          <Pendiente id="fotosEquipo" bloque class="person__photo" />
+          <div>
+            <h3>Gonzalo</h3>
+            <Pendiente id="bioGonzalo" bloque />
+          </div>
+        </article>
+        <article class="person">
+          <Pendiente id="fotosEquipo" bloque class="person__photo" />
+          <div>
+            <h3>Mauro</h3>
+            <Pendiente id="bioMauro" bloque />
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--alt" aria-labelledby="por-que">
+    <div class="container">
+      <div class="section__head">
+        <h2 id="por-que">Por qué lo hacemos</h2>
+        <p class="lead">
+          Muchos negocios tienen mucho que ofrecer, pero su información está repartida o cuesta
+          encontrarla. Queremos que su web lo explique con claridad y facilite que les contacten.
+        </p>
+        <Pendiente id="textos" />
+      </div>
+      <div class="grid grid--3">
+        <div class="card">
+          <h3>Cercanía</h3>
+          <p>Trato directo y sin intermediarios, empezando por negocios de Guadalajara.</p>
+        </div>
+        <div class="card">
+          <h3>Claridad</h3>
+          <p>Antes que los efectos, que se entienda qué ofreces y cómo contactarte.</p>
+        </div>
+        <div class="card">
+          <h3>Transparencia</h3>
+          <p>Presupuesto personalizado, y una web que es tuya: dominio, alojamiento y código.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <CtaFinal title="¿Hablamos de tu negocio?" />
+</Base>
+
+<style>
+  .people {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-7);
+  }
+  .person {
+    display: grid;
+    grid-template-columns: 0.8fr 1fr;
+    gap: var(--space-5);
+    align-items: start;
+  }
+  .person :global(.person__photo) {
+    aspect-ratio: 4 / 5;
+  }
+  @media (max-width: 960px) {
+    .people {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 520px) {
+    .person {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

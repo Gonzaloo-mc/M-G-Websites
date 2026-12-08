@@ -1,0 +1,22 @@
+---
+import Pendiente from './Pendiente.astro';
+import type { Pregunta } from '../data/contenido';
+interface Props {
+  preguntas: Pregunta[];
+}
+const { preguntas } = Astro.props;
+---
+
+<div class="faq">
+  {
+    preguntas.map((p) => (
+      <details>
+        <summary>{p.pregunta}</summary>
+        <div>
+          <p>{p.respuesta}</p>
+          {p.pendiente && <Pendiente id={p.pendiente} />}
+        </div>
+      </details>
+    ))
+  }
+</div>

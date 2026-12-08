@@ -1,0 +1,27 @@
+---
+import Base from '../layouts/Base.astro';
+import { cta } from '../data/site';
+---
+
+<Base title="Página no encontrada">
+  <section class="section">
+    <div class="container">
+      <div class="nf">
+        <span class="eyebrow">Error 404</span>
+        <h1>No encontramos esta página</h1>
+        <p class="lead">Puede que la dirección haya cambiado. Estas páginas sí existen:</p>
+        <div class="btn-row">
+          <a class="btn btn--secondary" href="/">Inicio</a>
+          <a class="btn btn--secondary" href="/proyectos/">Proyectos</a>
+          <a class="btn btn--primary" href={cta.href}>{cta.label}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf {
+    max-width: 720px;
+  }
+</style>

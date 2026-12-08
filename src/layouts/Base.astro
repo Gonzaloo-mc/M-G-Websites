@@ -1,0 +1,65 @@
+---
+import '@fontsource-variable/jost';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { site } from '../data/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+const { title, description = site.descripcion } = Astro.props;
+const fullTitle = title ? `${title} · ${site.nombre}` : `${site.nombre} · Diseño web para negocios`;
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {site.borrador && <meta name="robots" content="noindex, nofollow" />}
+    <meta name="theme-color" content="#131a2b" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:site_name" content={site.nombre} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <!-- Pendiente: og:image, URL canónica (cuando haya dominio) -->
+  </head>
+  <body>
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+    {
+      site.borrador && (
+        <div class="draft-bar" role="note">
+          <strong>Versión de trabajo · Fase 1.</strong> Textos, rutas y datos en revisión. No
+          publicada.
+        </div>
+      )
+    }
+    <Header />
+    <main id="contenido" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>
+
+<style>
+  .draft-bar {
+    padding: 0.4rem 1.25rem;
+    background: repeating-linear-gradient(-45deg, #fff4dc, #fff4dc 10px, #fdebc4 10px, #fdebc4 20px);
+    color: #6b3f00;
+    font-size: var(--fs-xs);
+    text-align: center;
+    border-bottom: 1px solid #f0d49a;
+  }
+  main:focus {
+    outline: none;
+  }
+</style>

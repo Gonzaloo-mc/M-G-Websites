@@ -1,0 +1,28 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Pendiente from '../components/Pendiente.astro';
+---
+
+<Base title="Privacidad" description="Política de privacidad de M&G Websites.">
+  <PageHero title="Política de privacidad" />
+  <section class="section">
+    <div class="container">
+      <div class="legal">
+        <p>
+          Esta web no utiliza cookies ni herramientas de analítica. La política de privacidad se completará
+          cuando se habiliten el correo de contacto y el formulario de presupuesto (RGPD y LOPDGDD).
+        </p>
+        <Pendiente id="privacidad" bloque />
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .legal {
+    max-width: 760px;
+    display: grid;
+    gap: var(--space-5);
+  }
+</style>

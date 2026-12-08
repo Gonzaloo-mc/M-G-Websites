@@ -1,0 +1,86 @@
+---
+/**
+ * Viñeta estática de la historia: texto + navegador en un estado concreto.
+ * Es la versión base (sin movimiento) sobre la que se montará la Fase 2.
+ */
+import BrowserMock from './BrowserMock.astro';
+import type { Escena } from '../../data/historia';
+
+interface Props {
+  escena: Escena;
+  numero: number;
+  total: number;
+  invertida?: boolean;
+}
+const { escena, numero, total, invertida = false } = Astro.props;
+const headingId = `${escena.id}-titulo`;
+---
+
+<article
+  class:list={['scene', { 'scene--invertida': invertida }]}
+  id={escena.id}
+  aria-labelledby={headingId}
+  data-story-step={escena.estado}
+>
+  <div class="scene__text">
+    <span class="scene__num">Escena {numero} de {total}</span>
+    <h3 id={headingId}>{escena.titulo}</h3>
+    <p>{escena.texto}</p>
+  </div>
+  <figure class="scene__figure">
+    <BrowserMock estado={escena.estado} />
+    <figcaption class="visually-hidden">{escena.descripcion}</figcaption>
+  </figure>
+</article>
+
+<style>
+  .scene {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: var(--space-7);
+    align-items: center;
+    padding-block: var(--space-7);
+  }
+  .scene + :global(.scene) {
+    border-top: 1px solid var(--border);
+  }
+  .scene--invertida {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  }
+  .scene--invertida .scene__text {
+    order: 2;
+  }
+  .scene__num {
+    display: inline-block;
+    margin-bottom: var(--space-3);
+    padding: 0.2em 0.7em;
+    border-radius: 999px;
+    background: var(--c-navy);
+    color: var(--c-cream);
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+  .scene__text h3 {
+    font-size: var(--fs-xl);
+  }
+  .scene__text p {
+    color: var(--text-soft);
+    font-size: var(--fs-lg);
+    max-width: 42ch;
+  }
+  .scene__figure {
+    margin: 0;
+  }
+  @media (max-width: 860px) {
+    .scene,
+    .scene--invertida {
+      grid-template-columns: 1fr;
+      gap: var(--space-5);
+      padding-block: var(--space-6);
+    }
+    .scene--invertida .scene__text {
+      order: 0;
+    }
+  }
+</style>

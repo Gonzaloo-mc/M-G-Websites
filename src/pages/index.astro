@@ -1,0 +1,329 @@
+---
+import Base from '../layouts/Base.astro';
+import BrowserMock from '../components/story/BrowserMock.astro';
+import StoryScene from '../components/story/StoryScene.astro';
+import Pendiente from '../components/Pendiente.astro';
+import CtaFinal from '../components/CtaFinal.astro';
+import { escenas } from '../data/historia';
+import { propiedad, pasos } from '../data/contenido';
+import { cta } from '../data/site';
+
+const [inicial, ...resto] = escenas;
+const total = escenas.length;
+---
+
+<Base>
+  <!-- 1 · HERO: se entiende sin hacer scroll. Incluye la escena 1 de la historia. -->
+  <section class="hero" aria-labelledby="hero-titulo">
+    <div class="container hero__grid">
+      <div class="hero__text">
+        <span class="eyebrow">Diseño web para negocios · Guadalajara</span>
+        <h1 id="hero-titulo">
+          Tu negocio tiene mucho que ofrecer. <span class="hero__accent">Tu web debería demostrarlo.</span>
+        </h1>
+        <p class="lead">
+          Diseñamos webs claras que explican lo que haces y facilitan que te contacten. Para negocios de
+          cualquier sector, con un presupuesto personalizado tras estudiar tu proyecto.
+        </p>
+        <div class="btn-row">
+          <a class="btn btn--primary" href={cta.href}>{cta.label}</a>
+          <a class="btn btn--secondary" href="/proyectos/">Ver proyectos</a>
+        </div>
+        <a class="hero__skip" href="#tu-web-es-tuya">Saltar la historia ↓</a>
+      </div>
+
+      <figure class="hero__figure" id={inicial.id} data-story-step={inicial.estado}>
+        <BrowserMock estado={inicial.estado} />
+        <figcaption>
+          <span class="hero__scene">Escena 1 de {total}</span>
+          <strong>{inicial.titulo}.</strong>{' '}
+          {inicial.texto}
+          <span class="visually-hidden">{inicial.descripcion}</span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 2 · HISTORIA (viñetas estáticas) -->
+  <section class="section section--alt story" aria-labelledby="historia-titulo">
+    <div class="container">
+      <div class="section__head">
+        <span class="eyebrow">Ejemplo conceptual · válido para cualquier sector</span>
+        <h2 id="historia-titulo">De información repartida a una web que se entiende</h2>
+        <p class="lead">
+          No empezamos de cero: partimos de lo que tu negocio ya tiene y lo convertimos en una web clara.
+        </p>
+        <p class="story__review" role="note">
+          <strong>En revisión:</strong> versión estática. El número de escenas, la posición del navegador
+          y las transiciones se decidirán al revisar esta versión.
+        </p>
+      </div>
+
+      {
+        resto.map((escena, i) => (
+          <StoryScene escena={escena} numero={i + 2} total={total} invertida={i % 2 === 1} />
+        ))
+      }
+
+      <div class="story__bridge">
+        <p>
+          <strong>Eso es lo que hacemos:</strong> ordenar lo que ya tienes y convertirlo en una web que
+          explique tu negocio.
+        </p>
+        <div class="btn-row">
+          <a class="btn btn--primary" href={cta.href}>¿Hablamos de la tuya?</a>
+          <a class="link-arrow" href="/servicios/">Qué hacemos</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 · TU WEB ES TUYA (destino de «Saltar la historia») -->
+  <section class="section" id="tu-web-es-tuya" aria-labelledby="propiedad-titulo" tabindex="-1">
+    <div class="container">
+      <div class="section__head">
+        <span class="eyebrow">Cómo trabajamos</span>
+        <h2 id="propiedad-titulo">Tu web es tuya</h2>
+        <p class="lead">
+          Sin ataduras: tú mantienes el control de tu web desde el primer día.
+        </p>
+      </div>
+      <div class="grid grid--4">
+        {
+          propiedad.map((item) => (
+            <div class="card">
+              <h3>{item.titulo}</h3>
+              <p>{item.texto}</p>
+            </div>
+          ))
+        }
+      </div>
+      <p class="section__more"><a class="link-arrow" href="/como-trabajamos/#presupuestos">Así preparamos tu presupuesto</a></p>
+    </div>
+  </section>
+
+  <!-- 4 · EQUIPO -->
+  <section class="section section--alt" aria-labelledby="equipo-titulo">
+    <div class="container team">
+      <div class="team__text">
+        <span class="eyebrow">Quiénes somos</span>
+        <h2 id="equipo-titulo">Somos Gonzalo y Mauro</h2>
+        <p class="lead">
+          Diseñamos webs para negocios, empezando por Guadalajara. Trabajamos de tú a tú: hablas
+          directamente con quienes diseñan y construyen tu web.
+        </p>
+        <Pendiente id="textos" />
+        <p class="section__more"><a class="link-arrow" href="/sobre-nosotros/">Conócenos</a></p>
+      </div>
+      <div class="team__people">
+        <div class="person">
+          <Pendiente id="fotosEquipo" bloque class="person__photo" />
+          <h3>Gonzalo</h3>
+          <Pendiente id="bioGonzalo" />
+        </div>
+        <div class="person">
+          <Pendiente id="fotosEquipo" bloque class="person__photo" />
+          <h3>Mauro</h3>
+          <Pendiente id="bioMauro" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 · PROYECTOS (opción B: conceptos identificados como tales) -->
+  <section class="section" aria-labelledby="proyectos-titulo">
+    <div class="container">
+      <div class="section__head">
+        <span class="eyebrow">Proyectos</span>
+        <h2 id="proyectos-titulo">Lo que podemos hacer por tu negocio</h2>
+        <p class="lead">
+          Mientras publicamos nuestros primeros proyectos, mostramos conceptos de diseño, siempre
+          identificados como tales.
+        </p>
+      </div>
+      <div class="grid grid--3">
+        {
+          [1, 2, 3].map((n) => (
+            <div class="card concept">
+              <span class="concept__badge">Concepto {String(n).padStart(2, '0')}</span>
+              <Pendiente id="proyectos" bloque />
+            </div>
+          ))
+        }
+      </div>
+      <p class="section__more"><a class="link-arrow" href="/proyectos/">Ver proyectos</a></p>
+    </div>
+  </section>
+
+  <!-- 6 · PROCESO RESUMIDO -->
+  <section class="section section--alt" aria-labelledby="proceso-titulo">
+    <div class="container">
+      <div class="section__head">
+        <span class="eyebrow">Proceso</span>
+        <h2 id="proceso-titulo">De la primera conversación a tu web</h2>
+      </div>
+      <ol class="grid grid--4 steps">
+        {
+          pasos.map((paso, i) => (
+            <li class="card">
+              <span class="card__num">{i + 1}</span>
+              <h3>{paso.titulo}</h3>
+              <p>{paso.resumen}</p>
+            </li>
+          ))
+        }
+      </ol>
+      <p class="section__more"><a class="link-arrow" href="/como-trabajamos/#proceso">Ver el proceso completo</a></p>
+    </div>
+  </section>
+
+  <!-- 7 · CIERRE COMERCIAL -->
+  <CtaFinal />
+</Base>
+
+<style>
+  .hero {
+    padding-block: var(--space-8) var(--space-9);
+    overflow: hidden;
+  }
+  .hero__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: var(--space-7);
+    align-items: center;
+  }
+  .hero h1 {
+    font-size: clamp(2.1rem, 1.4rem + 2.9vw, 3.6rem);
+  }
+  .hero__accent {
+    display: block;
+    color: var(--c-blue);
+  }
+  .hero .lead {
+    margin-bottom: var(--space-6);
+  }
+  .hero__skip {
+    display: inline-block;
+    margin-top: var(--space-5);
+    font-size: var(--fs-sm);
+    font-weight: 500;
+    color: var(--text-soft);
+  }
+  .hero__figure {
+    margin: 0;
+  }
+  .hero__figure figcaption {
+    margin-top: var(--space-4);
+    font-size: var(--fs-sm);
+    color: var(--text-soft);
+    max-width: 58ch;
+  }
+  .hero__scene {
+    display: inline-block;
+    margin-right: 0.5em;
+    padding: 0.1em 0.6em;
+    border-radius: 999px;
+    background: var(--c-navy);
+    color: var(--c-cream);
+    font-size: var(--fs-xs);
+    font-weight: 600;
+  }
+  .hero__figure strong {
+    color: var(--text);
+  }
+
+  .story__review {
+    display: inline-block;
+    margin-top: var(--space-2);
+    padding: var(--space-2) var(--space-4);
+    border: 1px dashed #9a5b00;
+    border-radius: var(--radius-sm);
+    background: #fff4dc;
+    color: #6b3f00;
+    font-size: var(--fs-sm);
+  }
+  .story__bridge {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-5);
+    align-items: center;
+    justify-content: space-between;
+    margin-top: var(--space-6);
+    padding: var(--space-6);
+    border-radius: var(--radius-lg);
+    background: var(--c-cream);
+  }
+  .story__bridge p {
+    margin: 0;
+    font-size: var(--fs-lg);
+    max-width: 46ch;
+  }
+
+  .section__more {
+    margin: var(--space-6) 0 0;
+  }
+  #tu-web-es-tuya:focus {
+    outline: none;
+  }
+
+  .team {
+    display: grid;
+    grid-template-columns: 1fr 1.1fr;
+    gap: var(--space-7);
+    align-items: center;
+  }
+  .team__people {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-5);
+  }
+  .person h3 {
+    margin: var(--space-4) 0 var(--space-2);
+  }
+  .person :global(.person__photo) {
+    aspect-ratio: 4 / 5;
+  }
+
+  .concept {
+    display: grid;
+    gap: var(--space-4);
+  }
+  .concept__badge {
+    justify-self: start;
+    padding: 0.2em 0.7em;
+    border-radius: 999px;
+    background: var(--c-navy);
+    color: var(--c-cream);
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+  .concept :global(.pend--bloque) {
+    aspect-ratio: 4 / 3;
+  }
+
+  .steps {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  @media (max-width: 960px) {
+    .hero {
+      padding-top: var(--space-6);
+    }
+    .hero__grid,
+    .team {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 520px) {
+    .team__people {
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-3);
+    }
+    .story__bridge {
+      padding: var(--space-5);
+    }
+  }
+</style>

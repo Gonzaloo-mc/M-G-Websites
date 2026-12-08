@@ -1,0 +1,22 @@
+{
+  "name": "mg-websites",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Web corporativa de M&G Websites (versión de trabajo, Fase 1)",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "check:pendientes": "node scripts/check-pendientes.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/jost": "^5.3.1",
+    "astro": "^7.4.14"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^5.9.0"
+  }
+}

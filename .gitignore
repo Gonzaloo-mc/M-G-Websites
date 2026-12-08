@@ -1,0 +1,21 @@
+# Dependencias y compilación
+node_modules/
+dist/
+.astro/
+
+# Originales de marca (pesados). Las versiones optimizadas que usa la web
+# están en src/assets/brand y public/. Los originales se conservan en
+# Escritorio\M&G WEBSITES\LOGOTIPOS y en esta carpeta local.
+brand-source/
+
+# Datos de terceros: nunca deben entrar en el proyecto
+*.csv
+
+# Sistema / editores
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/*
+!.vscode/extensions.json
+.env
+.env.*

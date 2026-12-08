@@ -1,0 +1,80 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import Pendiente from '../../components/Pendiente.astro';
+import CtaFinal from '../../components/CtaFinal.astro';
+---
+
+<Base
+  title="Proyectos"
+  description="Conceptos de diseño de M&G Websites, identificados como tales, mientras publicamos nuestros primeros proyectos."
+>
+  <PageHero
+    eyebrow="Proyectos"
+    title="Lo que podemos hacer por tu negocio"
+    lead="Mientras publicamos nuestros primeros proyectos, aquí encontrarás conceptos de diseño. Cada uno estará identificado como concepto: no son clientes reales."
+  />
+
+  <section class="section" aria-labelledby="conceptos">
+    <div class="container">
+      <div class="section__head">
+        <h2 id="conceptos">Conceptos de diseño</h2>
+        <p class="lead">
+          Ejemplos pensados para mostrar cómo trabajamos la claridad, la estructura y la personalidad de
+          una web, válidos para negocios de cualquier sector.
+        </p>
+      </div>
+      <div class="grid grid--3">
+        {
+          [1, 2, 3].map((n) => (
+            <article class="card concept">
+              <span class="concept__badge">Concepto {String(n).padStart(2, '0')}</span>
+              <Pendiente id="proyectos" bloque />
+              <h3>Concepto {String(n).padStart(2, '0')}</h3>
+              <p>Descripción del concepto: qué problema resuelve y qué se ha priorizado.</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--alt" aria-labelledby="reales">
+    <div class="container">
+      <h2 id="reales">Proyectos publicados</h2>
+      <p class="lead">
+        Cuando tengamos proyectos publicados y la autorización de cada cliente, los mostraremos aquí con
+        su ficha propia.
+      </p>
+    </div>
+  </section>
+
+  <CtaFinal title="¿Quieres que tu web sea la siguiente?" />
+</Base>
+
+<style>
+  .concept {
+    display: grid;
+    gap: var(--space-3);
+    align-content: start;
+  }
+  .concept h3 {
+    margin-top: var(--space-2);
+  }
+  .concept p {
+    color: var(--text-soft);
+  }
+  .concept__badge {
+    justify-self: start;
+    padding: 0.2em 0.7em;
+    border-radius: 999px;
+    background: var(--c-navy);
+    color: var(--c-cream);
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+  .concept :global(.pend--bloque) {
+    aspect-ratio: 4 / 3;
+  }
+</style>

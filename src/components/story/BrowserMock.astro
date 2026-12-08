@@ -1,0 +1,775 @@
+---
+/**
+ * Navegador conceptual de la historia de Inicio.
+ *
+ * Un único conjunto de piezas (nombre, propuesta, servicios, ubicación,
+ * horario y formas de contacto) que cambia de organización según `estado`.
+ * La misma información aparece en todos los estados: solo cambia su orden,
+ * su jerarquía y su aspecto. Es decorativo (aria-hidden): el significado lo
+ * aportan los textos de cada escena y la descripción de la <figure>.
+ *
+ * Fase 1: estados estáticos. Fase 2 (pendiente): transiciones entre estados.
+ */
+import type { EstadoMock } from '../../data/historia';
+
+interface Props {
+  estado: EstadoMock;
+}
+const { estado } = Astro.props;
+
+const ico = {
+  tel: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',
+  mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+  chat: '<path d="M4 20l1.4-3.9A8 8 0 1 1 8.6 19.3Z"/>',
+  redes: '<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="m8.2 10.8 7.6-3.6M8.2 13.2l7.6 3.6"/>',
+  cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  pin: '<path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12Z"/><circle cx="12" cy="9" r="2.5"/>',
+  reloj: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+};
+type Ico = keyof typeof ico;
+
+// Formas de contacto de ejemplo: ninguna es obligatoria ni protagonista.
+const canales: { i: Ico; t: string }[] = [
+  { i: 'tel', t: 'Teléfono' },
+  { i: 'mail', t: 'Correo' },
+  { i: 'chat', t: 'WhatsApp' },
+  { i: 'redes', t: 'Redes' },
+  { i: 'cal', t: 'Reservas' },
+];
+---
+
+<div class="bm-wrap">
+  <div class="bm" data-estado={estado} aria-hidden="true">
+    <span class="bm__badge">Ejemplo conceptual</span>
+
+    <!-- Fragmentos externos (solo en «disperso»): la información existe, pero repartida -->
+    <div class="bm__frag bm__frag--redes">
+      <span class="bm__ico"><svg viewBox="0 0 24 24" set:html={ico.redes} /></span>
+      <span><b>Perfil en redes</b><i></i><i></i></span>
+    </div>
+    <div class="bm__frag bm__frag--mapa">
+      <span class="bm__ico"><svg viewBox="0 0 24 24" set:html={ico.pin} /></span>
+      <span><b>Ficha en mapas</b><small>Horario: consultar</small></span>
+    </div>
+    <div class="bm__frag bm__frag--chat">
+      <span class="bm__ico"><svg viewBox="0 0 24 24" set:html={ico.chat} /></span>
+      <span><small>Mensaje recibido</small>¿Dónde puedo ver lo que ofrecéis?</span>
+    </div>
+
+    <div class="bm__frame">
+      <div class="bm__bar">
+        <span class="bm__dots"><i></i><i></i><i></i></span>
+        <span class="bm__url">tunegocio.example</span>
+      </div>
+
+      <div class="bm__page">
+        <div class="bm__p bm__nav">
+          <span class="bm__name">Tu negocio</span>
+          <span class="bm__links"><i></i><i></i><i></i><i></i><i></i></span>
+          <span class="bm__menu"><svg viewBox="0 0 24 24" set:html={ico.menu} /></span>
+          <span class="bm__navcta">Contactar</span>
+        </div>
+
+        <div class="bm__p bm__hero">
+          <div class="bm__hero-text">
+            <span class="bm__h">Lo que ofreces, explicado en una frase</span>
+            <span class="bm__lines"><i></i><i></i></span>
+          </div>
+          <div class="bm__img"><i></i><i></i><i></i></div>
+        </div>
+
+        <div class="bm__p bm__text">
+          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        </div>
+
+        <div class="bm__p bm__svc">
+          {
+            [1, 2, 3].map((n) => (
+              <div class="bm__svc-item">
+                <span class="bm__svc-shape" />
+                <b>Servicio {n}</b>
+                <i />
+                <i />
+              </div>
+            ))
+          }
+        </div>
+
+        <div class="bm__p bm__info">
+          <span class="bm__chip"
+            ><span class="bm__ico"><svg viewBox="0 0 24 24" set:html={ico.pin} /></span>Ubicación</span
+          >
+          <span class="bm__chip"
+            ><span class="bm__ico"><svg viewBox="0 0 24 24" set:html={ico.reloj} /></span>Horario</span
+          >
+        </div>
+
+        <div class="bm__p bm__contact">
+          <span class="bm__contact-title">Cómo contactar</span>
+          <span class="bm__chips">
+            {
+              canales.map((c) => (
+                <span class="bm__chip">
+                  <span class="bm__ico">
+                    <svg viewBox="0 0 24 24" set:html={ico[c.i]} />
+                  </span>
+                  {c.t}
+                </span>
+              ))
+            }
+          </span>
+        </div>
+      </div>
+      <span class="bm__more">↓</span>
+    </div>
+
+    <!-- Anotaciones (solo en «claridad» y «movil») -->
+    <span class="bm__note bm__note--oferta">Qué ofreces, a primera vista</span>
+    <span class="bm__note bm__note--info">Dónde y cuándo, sin buscar</span>
+    <span class="bm__note bm__note--contacto">Varias formas de contactar, según tu negocio</span>
+    <span class="bm__note bm__note--movil1">Lo esencial, nada más abrir</span>
+    <span class="bm__note bm__note--movil2">El siguiente paso, a mano y sin un canal impuesto</span>
+  </div>
+</div>
+
+<style>
+  /* ====== Escenario ====== */
+  .bm-wrap {
+    container-type: inline-size;
+    width: 100%;
+  }
+  .bm {
+    --mk-bg: #ffffff;
+    --mk-ink: #4b5563;
+    --mk-soft: #d7dbe1;
+    --mk-line: #e5e7eb;
+    --mk-accent: #9ca3af;
+    --mk-accent-ink: #ffffff;
+    --mk-head-font: system-ui, sans-serif;
+    position: relative;
+    aspect-ratio: 50 / 43;
+    font-size: clamp(5.2px, 1.85cqi, 14px);
+    line-height: 1.35;
+    font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+    user-select: none;
+  }
+  .bm svg {
+    display: block;
+    width: 1.15em;
+    height: 1.15em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .bm i {
+    display: block;
+    height: 0.45em;
+    border-radius: 1em;
+    background: var(--mk-soft);
+  }
+
+  .bm__badge {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 5;
+    padding: 0.35em 0.9em;
+    border-radius: 999px;
+    background: var(--c-navy);
+    color: var(--c-cream);
+    font-family: var(--font);
+    font-size: 0.95em;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+
+  /* ====== Marco del navegador ====== */
+  .bm__frame {
+    position: absolute;
+    inset: 9% 3% 3% 3%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 0.9em;
+    background: var(--mk-bg);
+    box-shadow: var(--shadow-lg);
+    border: 1px solid rgb(19 26 43 / 0.12);
+  }
+  .bm__bar {
+    display: flex;
+    align-items: center;
+    gap: 0.8em;
+    padding: 0.55em 0.8em;
+    background: #eef0f3;
+    border-bottom: 1px solid #e1e4e8;
+  }
+  .bm__dots {
+    display: flex;
+    gap: 0.35em;
+  }
+  .bm__dots i {
+    width: 0.6em;
+    height: 0.6em;
+    border-radius: 50%;
+    background: #c9ced6;
+  }
+  .bm__url {
+    flex: 1;
+    max-width: 22em;
+    padding: 0.2em 0.9em;
+    border-radius: 999px;
+    background: #fff;
+    color: #6b7280;
+    font-size: 0.85em;
+  }
+  .bm__more {
+    display: none;
+  }
+
+  /* ====== Página: disposición ordenada (base) ====== */
+  .bm__page {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    grid-template-areas:
+      'nav nav'
+      'hero hero'
+      'svc svc'
+      'info contact';
+    align-content: start;
+    gap: 0.9em 1em;
+    padding: 0.9em 1.3em 1.2em;
+    color: var(--mk-ink);
+    overflow: hidden;
+  }
+  .bm__nav {
+    grid-area: nav;
+    display: flex;
+    align-items: center;
+    gap: 1em;
+    padding-bottom: 0.7em;
+    border-bottom: 1px solid var(--mk-line);
+  }
+  .bm__name {
+    margin-right: auto;
+    font-family: var(--mk-head-font);
+    font-weight: 700;
+    font-size: 1.15em;
+    color: var(--mk-ink);
+  }
+  .bm__links {
+    display: flex;
+    gap: 0.8em;
+  }
+  .bm__links i {
+    width: 2.6em;
+  }
+  .bm__links i:nth-child(n + 4) {
+    display: none;
+  }
+  .bm__menu {
+    display: none;
+  }
+  .bm__navcta {
+    padding: 0.3em 0.9em;
+    border-radius: 999px;
+    background: var(--mk-accent);
+    color: var(--mk-accent-ink);
+    font-size: 0.85em;
+    font-weight: 600;
+  }
+
+  .bm__hero {
+    grid-area: hero;
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 1.2em;
+    align-items: center;
+  }
+  .bm__h {
+    display: block;
+    margin-bottom: 0.6em;
+    font-family: var(--mk-head-font);
+    font-size: 1.75em;
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--mk-ink);
+  }
+  .bm__lines {
+    display: grid;
+    gap: 0.4em;
+  }
+  .bm__lines i:last-child {
+    width: 70%;
+  }
+  .bm__img {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    border-radius: 0.6em;
+    background: var(--mk-line);
+    overflow: hidden;
+  }
+  .bm__img i {
+    position: absolute;
+    border-radius: 50%;
+    height: auto;
+    background: var(--mk-soft);
+  }
+  .bm__img i:nth-child(1) {
+    width: 45%;
+    aspect-ratio: 1;
+    left: 10%;
+    top: 18%;
+  }
+  .bm__img i:nth-child(2) {
+    width: 60%;
+    aspect-ratio: 1;
+    right: -12%;
+    bottom: -25%;
+  }
+  .bm__img i:nth-child(3) {
+    width: 18%;
+    aspect-ratio: 1;
+    right: 22%;
+    top: 12%;
+  }
+
+  .bm__text {
+    grid-area: text;
+    display: none;
+  }
+
+  .bm__svc {
+    grid-area: svc;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.8em;
+  }
+  .bm__svc-item {
+    display: grid;
+    gap: 0.35em;
+    padding: 0.7em;
+    border: 1px solid var(--mk-line);
+    border-radius: 0.6em;
+  }
+  .bm__svc-item b {
+    font-size: 0.95em;
+    color: var(--mk-ink);
+  }
+  .bm__svc-item i:last-child {
+    width: 65%;
+  }
+  .bm__svc-shape {
+    width: 1.6em;
+    height: 1.6em;
+    border-radius: 0.4em;
+    background: var(--mk-soft);
+  }
+
+  .bm__info {
+    grid-area: info;
+    display: flex;
+    flex-wrap: wrap;
+    align-content: start;
+    gap: 0.5em;
+  }
+  .bm__contact {
+    grid-area: contact;
+    display: grid;
+    gap: 0.5em;
+    padding: 0.7em;
+    border-radius: 0.6em;
+    border: 1px solid var(--mk-line);
+  }
+  .bm__contact-title {
+    font-weight: 700;
+    font-size: 0.95em;
+    color: var(--mk-ink);
+  }
+  .bm__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4em;
+  }
+  .bm__chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+    padding: 0.25em 0.65em;
+    border-radius: 999px;
+    border: 1px solid var(--mk-line);
+    background: var(--mk-bg);
+    font-size: 0.85em;
+    white-space: nowrap;
+  }
+
+  /* Fragmentos y notas: ocultos por defecto */
+  .bm__frag,
+  .bm__note {
+    display: none;
+  }
+
+  /* ====== Estado 1 · DISPERSO ======
+     La web existe, pero la información está poco jerarquizada,
+     el contacto queda al final y hay datos repartidos fuera. */
+  .bm[data-estado='disperso'] .bm__frame {
+    inset: 11% 20% 7% 5%;
+    transform: rotate(-1.2deg);
+  }
+  .bm[data-estado='disperso'] .bm__page {
+    grid-template-columns: 1fr;
+    grid-template-areas: 'nav' 'hero' 'text' 'svc' 'info' 'contact';
+    gap: 0.7em;
+  }
+  .bm[data-estado='disperso'] .bm__name {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: 0.85em;
+  }
+  .bm[data-estado='disperso'] .bm__links i,
+  .bm[data-estado='disperso'] .bm__links i:nth-child(n + 4) {
+    display: block;
+    width: 2em;
+  }
+  .bm[data-estado='disperso'] .bm__navcta {
+    display: none;
+  }
+  .bm[data-estado='disperso'] .bm__hero {
+    position: relative;
+    grid-template-columns: 1fr;
+  }
+  .bm[data-estado='disperso'] .bm__img {
+    grid-row: 1;
+    grid-column: 1;
+    aspect-ratio: 16 / 5;
+  }
+  .bm[data-estado='disperso'] .bm__hero-text {
+    grid-row: 1;
+    grid-column: 1;
+    align-self: end;
+    padding: 0.5em 0.8em;
+  }
+  .bm[data-estado='disperso'] .bm__h {
+    font-size: 0.9em;
+    font-weight: 400;
+    color: #8a929e;
+  }
+  .bm[data-estado='disperso'] .bm__lines {
+    display: none;
+  }
+  .bm[data-estado='disperso'] .bm__text {
+    display: grid;
+    gap: 0.35em;
+  }
+  .bm[data-estado='disperso'] .bm__text i:nth-child(3n) {
+    width: 88%;
+  }
+  .bm[data-estado='disperso'] .bm__text i:nth-child(4n) {
+    width: 94%;
+  }
+  .bm[data-estado='disperso'] .bm__svc {
+    grid-template-columns: 1fr;
+    gap: 0.2em;
+  }
+  .bm[data-estado='disperso'] .bm__svc-item {
+    display: flex;
+    gap: 0.5em;
+    align-items: center;
+    padding: 0;
+    border: 0;
+  }
+  .bm[data-estado='disperso'] .bm__svc-item b {
+    font-weight: 400;
+    font-size: 0.8em;
+  }
+  .bm[data-estado='disperso'] .bm__svc-item i:first-of-type {
+    width: 40%;
+  }
+  .bm[data-estado='disperso'] .bm__svc-shape,
+  .bm[data-estado='disperso'] .bm__svc-item i:last-child {
+    display: none;
+  }
+  .bm[data-estado='disperso'] .bm__contact {
+    border: 0;
+    padding: 0;
+  }
+  .bm[data-estado='disperso'] .bm__more {
+    display: grid;
+    place-items: center;
+    position: absolute;
+    left: 50%;
+    bottom: 0.6em;
+    width: 1.8em;
+    height: 1.8em;
+    margin-left: -0.9em;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: var(--shadow);
+    color: #6b7280;
+  }
+  .bm[data-estado='disperso'] .bm__frame::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 22%;
+    background: linear-gradient(to bottom, transparent, #fff 80%);
+    pointer-events: none;
+  }
+
+  .bm[data-estado='disperso'] .bm__frag {
+    position: absolute;
+    z-index: 3;
+    display: flex;
+    gap: 0.6em;
+    align-items: flex-start;
+    width: 30%;
+    padding: 0.7em 0.8em;
+    border-radius: 0.6em;
+    background: #fff;
+    box-shadow: var(--shadow);
+    color: #4b5563;
+    font-size: 0.9em;
+  }
+  .bm__frag b,
+  .bm__frag small {
+    display: block;
+  }
+  .bm__frag small {
+    color: #9aa1ab;
+  }
+  .bm__frag span:last-child {
+    flex: 1;
+    display: grid;
+    gap: 0.35em;
+  }
+  .bm__frag .bm__ico {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 1.9em;
+    height: 1.9em;
+    border-radius: 50%;
+    background: #eef0f3;
+  }
+  .bm__frag--redes {
+    top: 5%;
+    right: 1%;
+    transform: rotate(4deg);
+  }
+  .bm__frag--mapa {
+    top: 46%;
+    right: 0;
+    transform: rotate(-3deg);
+    font-family: Georgia, serif;
+  }
+  .bm__frag--chat {
+    bottom: 2%;
+    left: 1%;
+    transform: rotate(2deg);
+    border-bottom-left-radius: 0.1em;
+  }
+
+  /* ====== Estado 2 · ORDEN (estructura en gris) ====== */
+  .bm[data-estado='orden'] .bm__page,
+  .bm[data-estado='orden'] .bm__svc-item,
+  .bm[data-estado='orden'] .bm__contact {
+    outline: 1px dashed transparent;
+  }
+  .bm[data-estado='orden'] .bm__p {
+    position: relative;
+    outline: 1px dashed #c3c9d2;
+    outline-offset: 0.3em;
+    border-radius: 0.3em;
+  }
+  .bm[data-estado='orden'] .bm__nav {
+    border-bottom-color: transparent;
+  }
+
+  /* ====== Estados 3–5 · PERSONALIDAD, CLARIDAD, MÓVIL ======
+     Paleta del negocio conceptual, deliberadamente distinta de la de M&G.
+     El nombre se compone con tipografía: no se crea un logotipo nuevo. */
+  .bm[data-estado='personalidad'],
+  .bm[data-estado='claridad'],
+  .bm[data-estado='movil'] {
+    --mk-bg: #faf6ef;
+    --mk-ink: #1f3d3a;
+    --mk-soft: #d9d0c1;
+    --mk-line: #e7dfd2;
+    --mk-accent: #1f4e4a;
+    --mk-accent-ink: #faf6ef;
+    --mk-warm: #e07a5f;
+    --mk-head-font: Georgia, 'Iowan Old Style', 'Times New Roman', serif;
+  }
+  .bm[data-estado='personalidad'] .bm__name,
+  .bm[data-estado='claridad'] .bm__name,
+  .bm[data-estado='movil'] .bm__name {
+    letter-spacing: 0.02em;
+  }
+  .bm[data-estado='personalidad'] .bm__img,
+  .bm[data-estado='claridad'] .bm__img,
+  .bm[data-estado='movil'] .bm__img {
+    background: linear-gradient(135deg, #f2c9a8, #e07a5f 55%, #1f4e4a);
+  }
+  .bm[data-estado='personalidad'] .bm__img i,
+  .bm[data-estado='claridad'] .bm__img i,
+  .bm[data-estado='movil'] .bm__img i {
+    background: rgb(250 246 239 / 0.35);
+  }
+  .bm[data-estado='personalidad'] .bm__svc-shape,
+  .bm[data-estado='claridad'] .bm__svc-shape,
+  .bm[data-estado='movil'] .bm__svc-shape {
+    background: var(--mk-warm);
+    border-radius: 50%;
+  }
+  .bm[data-estado='personalidad'] .bm__svc-item,
+  .bm[data-estado='claridad'] .bm__svc-item,
+  .bm[data-estado='movil'] .bm__svc-item {
+    background: #fff;
+  }
+  .bm[data-estado='personalidad'] .bm__contact,
+  .bm[data-estado='claridad'] .bm__contact,
+  .bm[data-estado='movil'] .bm__contact {
+    background: var(--mk-accent);
+    border-color: var(--mk-accent);
+  }
+  .bm[data-estado='personalidad'] .bm__contact-title,
+  .bm[data-estado='claridad'] .bm__contact-title,
+  .bm[data-estado='movil'] .bm__contact-title {
+    color: var(--mk-accent-ink);
+    font-family: var(--mk-head-font);
+  }
+  .bm[data-estado='personalidad'] .bm__contact .bm__chip,
+  .bm[data-estado='claridad'] .bm__contact .bm__chip,
+  .bm[data-estado='movil'] .bm__contact .bm__chip {
+    background: rgb(250 246 239 / 0.12);
+    border-color: rgb(250 246 239 / 0.35);
+    color: var(--mk-accent-ink);
+  }
+  .bm[data-estado='personalidad'] .bm__info .bm__chip,
+  .bm[data-estado='claridad'] .bm__info .bm__chip,
+  .bm[data-estado='movil'] .bm__info .bm__chip {
+    background: #fff;
+    color: var(--mk-ink);
+  }
+  .bm[data-estado='personalidad'] .bm__info .bm__ico,
+  .bm[data-estado='claridad'] .bm__info .bm__ico,
+  .bm[data-estado='movil'] .bm__info .bm__ico {
+    color: var(--mk-warm);
+  }
+
+  /* ====== Estado 4 · CLARIDAD: anotaciones ====== */
+  .bm[data-estado='claridad'] .bm__frame {
+    inset: 8% 7% 11% 7%;
+  }
+  .bm[data-estado='claridad'] .bm__hero,
+  .bm[data-estado='claridad'] .bm__contact,
+  .bm[data-estado='claridad'] .bm__info {
+    outline: 2px solid var(--c-gold);
+    outline-offset: 0.35em;
+    border-radius: 0.6em;
+  }
+  .bm__note {
+    position: absolute;
+    z-index: 4;
+    max-width: 34%;
+    padding: 0.4em 0.8em;
+    border-radius: 0.5em;
+    background: var(--c-gold);
+    color: var(--c-navy);
+    font-family: var(--font);
+    font-size: 0.95em;
+    font-weight: 600;
+    line-height: 1.25;
+    box-shadow: var(--shadow);
+  }
+  .bm[data-estado='claridad'] .bm__note--oferta,
+  .bm[data-estado='claridad'] .bm__note--info,
+  .bm[data-estado='claridad'] .bm__note--contacto {
+    display: block;
+  }
+  .bm__note--oferta {
+    top: 0;
+    right: 0;
+  }
+  .bm__note--info {
+    bottom: 0;
+    left: 2%;
+  }
+  .bm__note--contacto {
+    bottom: 0;
+    right: 0;
+  }
+
+  /* ====== Estado 5 · MÓVIL ====== */
+  .bm[data-estado='movil'] .bm__frame {
+    inset: 8% 30% 2% 30%;
+    border-radius: 1.6em;
+    border: 0.45em solid #1b2233;
+  }
+  .bm[data-estado='movil'] .bm__bar {
+    justify-content: center;
+    padding: 0.5em;
+    background: var(--mk-bg);
+    border-bottom: 0;
+  }
+  .bm[data-estado='movil'] .bm__dots {
+    display: none;
+  }
+  .bm[data-estado='movil'] .bm__url {
+    flex: none;
+    font-size: 0.75em;
+    background: #efe8dc;
+  }
+  .bm[data-estado='movil'] .bm__page {
+    grid-template-columns: 1fr;
+    grid-template-areas: 'nav' 'hero' 'contact' 'info' 'svc';
+    gap: 0.8em;
+    padding: 0.4em 0.9em 1em;
+  }
+  .bm[data-estado='movil'] .bm__links,
+  .bm[data-estado='movil'] .bm__navcta {
+    display: none;
+  }
+  .bm[data-estado='movil'] .bm__menu {
+    display: block;
+    color: var(--mk-ink);
+  }
+  .bm[data-estado='movil'] .bm__hero {
+    grid-template-columns: 1fr;
+    gap: 0.6em;
+  }
+  .bm[data-estado='movil'] .bm__img {
+    display: none;
+  }
+  .bm[data-estado='movil'] .bm__h {
+    font-size: 1.35em;
+  }
+  .bm[data-estado='movil'] .bm__chips {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .bm[data-estado='movil'] .bm__chip {
+    justify-content: flex-start;
+  }
+  .bm[data-estado='movil'] .bm__svc {
+    grid-template-columns: 1fr;
+    gap: 0.5em;
+  }
+  .bm[data-estado='movil'] .bm__note--movil1,
+  .bm[data-estado='movil'] .bm__note--movil2 {
+    display: block;
+    max-width: 27%;
+  }
+  .bm__note--movil1 {
+    top: 24%;
+    left: 0;
+  }
+  .bm__note--movil2 {
+    top: 46%;
+    right: 0;
+  }
+</style>

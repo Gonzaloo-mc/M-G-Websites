@@ -1,0 +1,84 @@
+---
+/**
+ * Marca visible para datos no confirmados.
+ *  <Pendiente id="email" />                → etiqueta en línea
+ *  <Pendiente id="fotosEquipo" bloque />   → caja de marcador (fotos, formularios…)
+ *  <Pendiente id="servicios">texto</Pendiente> → texto provisional + etiqueta
+ */
+import { pendientes, type PendienteId } from '../data/pendientes';
+
+interface Props {
+  id: PendienteId;
+  bloque?: boolean;
+  class?: string;
+}
+const { id, bloque = false, class: className } = Astro.props;
+const info = pendientes[id];
+const tieneContenido = Astro.slots.has('default');
+const Tag = bloque ? 'div' : 'span';
+---
+
+<Tag
+  class:list={['pend', bloque ? 'pend--bloque' : 'pend--linea', className]}
+  data-pendiente={id}
+>
+  {tieneContenido && <span class="pend__contenido"><slot /></span>}
+  <span class="pend__tag">
+    <span class="pend__label">Pendiente</span>
+    {(!tieneContenido || bloque) && <span class="pend__texto">{info.texto}</span>}
+  </span>
+</Tag>
+
+<style>
+  .pend {
+    --pend: #9a5b00;
+    --pend-bg: #fff4dc;
+  }
+  .pend--linea {
+    display: inline;
+  }
+  .pend__tag {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.4em;
+    padding: 0.1em 0.55em;
+    border: 1px dashed var(--pend);
+    border-radius: 6px;
+    background: var(--pend-bg);
+    color: var(--pend);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.5;
+    vertical-align: middle;
+  }
+  .pend__label {
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-size: 0.72rem;
+  }
+  .pend__contenido {
+    margin-right: 0.4em;
+  }
+  .pend--bloque {
+    display: grid;
+    place-items: center;
+    gap: 0.75rem;
+    min-height: 8rem;
+    padding: 1.25rem;
+    border: 2px dashed var(--pend);
+    border-radius: var(--radius);
+    background: repeating-linear-gradient(
+      -45deg,
+      var(--pend-bg),
+      var(--pend-bg) 12px,
+      #fdebc4 12px,
+      #fdebc4 24px
+    );
+    text-align: center;
+  }
+  .pend--bloque .pend__tag {
+    background: #fff;
+  }
+</style>

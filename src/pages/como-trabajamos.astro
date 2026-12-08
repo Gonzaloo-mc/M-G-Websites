@@ -1,0 +1,167 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Pendiente from '../components/Pendiente.astro';
+import Faq from '../components/Faq.astro';
+import CtaFinal from '../components/CtaFinal.astro';
+import { propiedad, pasos, factoresPresupuesto, faq } from '../data/contenido';
+---
+
+<Base
+  title="Cómo trabajamos"
+  description="Presupuesto personalizado, proceso de trabajo y preguntas frecuentes. Tu dominio, tu alojamiento y tu código."
+>
+  <PageHero
+    eyebrow="Cómo trabajamos"
+    title="Un presupuesto a tu medida y una web que es tuya"
+    lead="Estudiamos cada proyecto antes de presupuestarlo, te explicamos el proceso y te entregamos una web que controlas tú."
+  >
+    <nav class="subnav" aria-label="En esta página">
+      <a href="#presupuestos">Presupuestos</a>
+      <a href="#proceso">Proceso</a>
+      <a href="#faq">Preguntas frecuentes</a>
+    </nav>
+  </PageHero>
+
+  <!-- PRESUPUESTOS -->
+  <section class="section" id="presupuestos" aria-labelledby="presupuestos-titulo">
+    <div class="container">
+      <div class="section__head">
+        <span class="eyebrow">Presupuestos</span>
+        <h2 id="presupuestos-titulo">Sin paquetes cerrados</h2>
+        <p class="lead">
+          No publicamos tarifas porque cada negocio necesita algo distinto. Estudiamos tu proyecto y te
+          enviamos un presupuesto personalizado que explica qué incluye.
+        </p>
+      </div>
+      <div class="two-col">
+        <div>
+          <h3>Qué tenemos en cuenta</h3>
+          <ul class="checklist">
+            {factoresPresupuesto.map((f) => <li>{f}</li>)}
+          </ul>
+        </div>
+        <div>
+          <h3>Lo que es tuyo</h3>
+          <div class="grid grid--2 own">
+            {
+              propiedad.map((p) => (
+                <div class="card">
+                  <h4>{p.titulo}</h4>
+                  <p>{p.texto}</p>
+                </div>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROCESO -->
+  <section class="section section--alt" id="proceso" aria-labelledby="proceso-titulo">
+    <div class="container">
+      <div class="section__head">
+        <span class="eyebrow">Proceso</span>
+        <h2 id="proceso-titulo">Paso a paso</h2>
+      </div>
+      <ol class="timeline">
+        {
+          pasos.map((paso, i) => (
+            <li>
+              <span class="card__num">{i + 1}</span>
+              <div>
+                <h3>{paso.titulo}</h3>
+                <p>{paso.detalle}</p>
+                {i === 2 && <Pendiente id="revisiones" />}
+                {i === 3 && <Pendiente id="traspaso" />}
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+      <p><Pendiente id="plazos" /></p>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section" id="faq" aria-labelledby="faq-titulo">
+    <div class="container">
+      <div class="section__head">
+        <span class="eyebrow">Preguntas frecuentes</span>
+        <h2 id="faq-titulo">Lo que suelen preguntarnos</h2>
+      </div>
+      <Faq preguntas={faq} />
+    </div>
+  </section>
+
+  <CtaFinal />
+</Base>
+
+<style>
+  .subnav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: var(--space-5);
+  }
+  .subnav a {
+    padding: 0.45em 1em;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--bg-alt);
+    font-weight: 500;
+    text-decoration: none;
+  }
+  .subnav a:hover {
+    border-color: var(--c-navy);
+  }
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: var(--space-7);
+    align-items: start;
+  }
+  .two-col h3 {
+    font-size: var(--fs-lg);
+    margin-bottom: var(--space-5);
+  }
+  .own .card {
+    padding: var(--space-5);
+  }
+  .own h4 {
+    margin-bottom: var(--space-2);
+  }
+  .timeline {
+    list-style: none;
+    margin: 0 0 var(--space-5);
+    padding: 0;
+    display: grid;
+    gap: var(--space-5);
+    max-width: 820px;
+  }
+  .timeline li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--space-5);
+    padding: var(--space-5);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+  .timeline .card__num {
+    margin: 0;
+  }
+  .timeline h3 {
+    font-size: var(--fs-lg);
+    margin-bottom: var(--space-2);
+  }
+  .timeline p {
+    color: var(--text-soft);
+  }
+  @media (max-width: 860px) {
+    .two-col {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

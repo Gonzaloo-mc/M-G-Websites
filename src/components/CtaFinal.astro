@@ -1,0 +1,47 @@
+---
+/** Cierre comercial reutilizable: lleva siempre a la página de presupuesto. */
+import { cta } from '../data/site';
+interface Props {
+  title?: string;
+  text?: string;
+  id?: string;
+}
+const {
+  title = 'Cuéntanos qué hace tu negocio',
+  text = 'Estudiamos cada proyecto y te preparamos un presupuesto personalizado. Sin paquetes cerrados y sin compromiso de mantenimiento.',
+  id,
+} = Astro.props;
+---
+
+<section class="section section--dark cta-final" id={id}>
+  <div class="container cta-final__inner">
+    <div>
+      <h2>{title}</h2>
+      <p class="lead">{text}</p>
+    </div>
+    <div class="btn-row">
+      <a class="btn btn--primary" href={cta.href}>{cta.label}</a>
+      <a class="btn btn--secondary" href="/como-trabajamos/#presupuestos">Cómo calculamos el presupuesto</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cta-final__inner {
+    display: grid;
+    gap: var(--space-6);
+    grid-template-columns: 1.4fr 1fr;
+    align-items: center;
+  }
+  .cta-final .btn-row {
+    justify-content: flex-end;
+  }
+  @media (max-width: 860px) {
+    .cta-final__inner {
+      grid-template-columns: 1fr;
+    }
+    .cta-final .btn-row {
+      justify-content: flex-start;
+    }
+  }
+</style>

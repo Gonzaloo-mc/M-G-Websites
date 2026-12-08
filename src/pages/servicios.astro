@@ -1,0 +1,91 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Pendiente from '../components/Pendiente.astro';
+import CtaFinal from '../components/CtaFinal.astro';
+import { servicios, elementosOpcionales } from '../data/contenido';
+---
+
+<Base
+  title="Servicios"
+  description="Diseño de webs nuevas, rediseños y webs de una sola página para negocios de cualquier sector."
+>
+  <PageHero
+    eyebrow="Servicios"
+    title="Webs claras para negocios de cualquier sector"
+    lead="Diseñamos la web que tu negocio necesita, sin paquetes cerrados. Cada proyecto se estudia y se presupuesta a medida."
+  >
+    <Pendiente id="servicios" />
+  </PageHero>
+
+  <section class="section" aria-labelledby="que-hacemos">
+    <div class="container">
+      <div class="section__head">
+        <h2 id="que-hacemos">Qué hacemos</h2>
+      </div>
+      <div class="grid grid--3">
+        {
+          servicios.map((s) => (
+            <article class="card">
+              <h3>{s.titulo}</h3>
+              <p>{s.texto}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--alt" aria-labelledby="que-incluye">
+    <div class="container two-col">
+      <div>
+        <h2 id="que-incluye">Lo que tu web puede incluir</h2>
+        <p class="lead">
+          Cada negocio es distinto. Elegimos contigo lo que tiene sentido para el tuyo:
+          ninguno de estos elementos es obligatorio.
+        </p>
+      </div>
+      <ul class="checklist">
+        {elementosOpcionales.map((e) => <li>{e}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="siempre">
+    <div class="container">
+      <div class="section__head">
+        <h2 id="siempre">En todos los proyectos</h2>
+      </div>
+      <div class="grid grid--3">
+        <div class="card">
+          <h3>Pensada para el móvil</h3>
+          <p>La información y las formas de contacto se encuentran fácilmente en cualquier pantalla.</p>
+        </div>
+        <div class="card">
+          <h3>Clara y ordenada</h3>
+          <p>Se entiende qué ofreces y cómo dar el siguiente paso.</p>
+        </div>
+        <div class="card">
+          <h3>Tuya de verdad</h3>
+          <p>Tu dominio, tu alojamiento y tu código. Sin mantenimiento obligatorio.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <CtaFinal />
+</Base>
+
+<style>
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-7);
+    align-items: start;
+  }
+  @media (max-width: 860px) {
+    .two-col {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
