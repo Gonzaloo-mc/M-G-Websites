@@ -1,6 +1,6 @@
 # M&G Websites · web corporativa
 
-Proyecto definitivo de la web de M&G Websites (Gonzalo y Mauro).
+Proyecto definitivo de la web de M&G Websites.
 **Estado: Fase 1. Esqueleto navegable con la historia de Inicio en viñetas estáticas.**
 No está publicada ni conectada a ningún repositorio remoto.
 

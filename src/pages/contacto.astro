@@ -7,9 +7,12 @@ import { faq, pasos } from '../data/contenido';
 import { site } from '../data/site';
 
 const { email } = site.contacto;
-const asunto = encodeURIComponent('Presupuesto para mi web');
 const preguntasClave = faq.filter((p) =>
-  ['¿Cuánto cuesta una web?', '¿El dominio y el alojamiento son míos?', '¿Tengo que contratar mantenimiento con vosotros?'].includes(p.pregunta),
+  [
+    '¿Cuánto cuesta una web?',
+    '¿El dominio y el alojamiento son míos?',
+    '¿Tengo que contratar mantenimiento con vosotros?',
+  ].includes(p.pregunta),
 );
 ---
 
@@ -29,19 +32,16 @@ const preguntasClave = faq.filter((p) =>
         <h2 id="como-contactar">Escríbenos</h2>
 
         <div class="channel">
-          <h3>Correo</h3>
+          <h3>Correo electrónico</h3>
           {
-            email ? (
+            email && (
               <>
-                <p>Es la forma más directa de contarnos tu proyecto.</p>
-                <a class="btn btn--primary" href={`mailto:${email}?subject=${asunto}`}>
-                  Escribir a {email}
-                </a>
-              </>
-            ) : (
-              <>
-                <p>Será el canal de contacto inicial.</p>
-                <Pendiente id="email" />
+                <p>Es nuestro canal directo para recibir consultas y solicitudes de presupuesto.</p>
+                <p class="channel__mail">
+                  <a class="btn btn--primary" href={`mailto:${email}`}>
+                    {email}
+                  </a>
+                </p>
               </>
             )
           }
@@ -49,7 +49,7 @@ const preguntasClave = faq.filter((p) =>
 
         <div class="channel channel--pendiente">
           <h3>Formulario de presupuesto</h3>
-          <p>Un formulario breve para contarnos tu proyecto sin salir de la web.</p>
+          <p>Un formulario breve para contarnos tu proyecto desde la propia página.</p>
           <Pendiente id="formulario" />
         </div>
 
@@ -62,12 +62,12 @@ const preguntasClave = faq.filter((p) =>
       <aside class="contact__aside" aria-labelledby="que-contarnos">
         <h2 id="que-contarnos">Qué nos ayuda saber</h2>
         <ul class="checklist">
-          <li>A qué se dedica tu negocio y dónde está.</li>
-          <li>Si ya tienes web, redes o fichas en mapas.</li>
-          <li>Qué te gustaría que consiguiera tu web.</li>
-          <li>Si tienes fechas en mente.</li>
+          <li>A qué se dedica tu negocio.</li>
+          <li>Qué información o canales tienes ahora (horarios, ubicación, redes o web actual).</li>
+          <li>Qué te gustaría que resolviera tu nueva web.</li>
+          <li>Si tienes alguna fecha orientativa en mente.</li>
         </ul>
-        <p class="contact__note">No hace falta tenerlo todo claro: lo vemos juntos.</p>
+        <p class="contact__note">No hace falta tenerlo todo definido antes de escribirnos: lo vemos contigo.</p>
 
         <h3 class="contact__next">Qué pasa después</h3>
         <ol class="mini-steps">
@@ -105,6 +105,10 @@ const preguntasClave = faq.filter((p) =>
   }
   .channel p {
     color: var(--text-soft);
+  }
+  .channel__mail {
+    margin-top: var(--space-3);
+    margin-bottom: 0;
   }
   .contact__aside {
     padding: var(--space-6);

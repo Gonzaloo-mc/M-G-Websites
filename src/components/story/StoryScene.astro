@@ -24,7 +24,7 @@ const headingId = `${escena.id}-titulo`;
 >
   <div class="scene__text">
     <span class="scene__num">Escena {numero} de {total}</span>
-    <h3 id={headingId}>{escena.titulo}</h3>
+    <h2 id={headingId}>{escena.titulo}</h2>
     <p>{escena.texto}</p>
   </div>
   <figure class="scene__figure">
@@ -61,10 +61,11 @@ const headingId = `${escena.id}-titulo`;
     font-weight: 600;
     letter-spacing: 0.04em;
   }
-  .scene__text h3 {
+  .scene__text h2 {
     font-size: var(--fs-xl);
   }
   .scene__text p {
+    margin-bottom: 0;
     color: var(--text-soft);
     font-size: var(--fs-lg);
     max-width: 42ch;

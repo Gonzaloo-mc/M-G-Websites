@@ -6,17 +6,15 @@
 export const site = {
   nombre: 'M&G Websites',
   descripcion:
-    'Diseñamos webs claras para negocios de cualquier sector, empezando por Guadalajara. Presupuesto personalizado tras estudiar cada proyecto.',
-  ciudad: 'Guadalajara',
+    'Estudio de diseño y desarrollo web a medida para negocios de cualquier sector. Presupuesto personalizado tras estudiar cada proyecto.',
   idioma: 'es-ES',
-  equipo: ['Gonzalo', 'Mauro'],
 
-  /** Versión de trabajo: muestra la franja de borrador y añade noindex. */
+  /** Control interno contra indexación/publicación accidental mientras haya pendientes. */
   borrador: true,
 
   contacto: {
-    /** Correo profesional: será el contacto inicial. PENDIENTE. */
-    email: null as string | null,
+    /** Correo profesional confirmado. */
+    email: 'mgwebsites.contact@gmail.com' as string | null,
     /** PENDIENTE (no se muestra hasta que se decida). */
     telefono: null as string | null,
     /** PENDIENTE. */
@@ -25,10 +23,8 @@ export const site = {
 };
 
 export const nav = [
-  { href: '/servicios/', label: 'Servicios' },
-  { href: '/proyectos/', label: 'Proyectos' },
+  { href: '/#que-hacemos', label: 'Servicios' },
   { href: '/como-trabajamos/', label: 'Cómo trabajamos' },
-  { href: '/sobre-nosotros/', label: 'Sobre nosotros' },
 ] as const;
 
-export const cta = { href: '/contacto/', label: 'Pide presupuesto' } as const;
+export const cta = { href: '/contacto/', label: 'Pedir presupuesto' } as const;

@@ -2,18 +2,145 @@
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import Pendiente from '../components/Pendiente.astro';
+import { site } from '../data/site';
+
+const { email } = site.contacto;
 ---
 
-<Base title="Privacidad" description="Política de privacidad de M&G Websites.">
-  <PageHero title="Política de privacidad" />
+<Base
+  title="Privacidad"
+  description="Borrador de política de privacidad de M&G Websites (pendiente de completar antes de publicar)."
+>
+  <PageHero
+    eyebrow="Legal · Borrador en revisión"
+    title="Política de privacidad"
+    lead="Borrador adaptado al funcionamiento técnico real del sitio hoy (contacto exclusivo por correo electrónico y recursos estáticos locales). Pendiente de completar antes de publicar."
+  />
+
   <section class="section">
     <div class="container">
       <div class="legal">
-        <p>
-          Esta web no utiliza cookies ni herramientas de analítica. La política de privacidad se completará
-          cuando se habiliten el correo de contacto y el formulario de presupuesto (RGPD y LOPDGDD).
-        </p>
-        <Pendiente id="privacidad" bloque />
+        <div class="legal__alert" role="note">
+          <strong>Documento en estado de borrador.</strong> Refleja únicamente los canales y servicios
+          activos en este momento. No debe publicarse sin completar la identidad legal del responsable y
+          verificar el entorno definitivo de alojamiento.
+        </div>
+
+        <section aria-labelledby="priv-responsable">
+          <h2 id="priv-responsable">1. Responsable del tratamiento</h2>
+          <ul class="legal__list">
+            <li><strong>Nombre comercial:</strong> {site.nombre}</li>
+            {
+              email && (
+                <li>
+                  <strong>Correo electrónico de contacto:</strong>{' '}
+                  <a href={`mailto:${email}`}>{email}</a>
+                </li>
+              )
+            }
+            <li>
+              <strong>Identidad legal completa (nombre o razón social), NIF y domicilio postal:</strong>{' '}
+              <Pendiente id="datosLegales" />
+            </li>
+          </ul>
+        </section>
+
+        <section aria-labelledby="priv-datos">
+          <h2 id="priv-datos">2. Qué datos se tratan actualmente y cómo se obtienen</h2>
+          <p>
+            En su configuración actual, esta web no dispone de registro de usuarios, comentarios, pasarela
+            de pago ni formulario web activo:
+          </p>
+          <ul class="legal__list">
+            <li>
+              <strong>Comunicaciones por correo electrónico:</strong> cuando una persona escribe
+              voluntariamente a {email ? <a href={`mailto:${email}`}>{email}</a> : 'nuestro correo'} (por
+              ejemplo, mediante los enlaces <code>mailto:</code> del sitio), tratamos su dirección de
+              correo, identificadores básicos del remitente y la información sobre su negocio o proyecto
+              que decida incluir en el mensaje.
+            </li>
+            <li>
+              <strong>Datos técnicos de conexión al servidor:</strong> al publicarse en un servidor web, la
+              infraestructura de alojamiento procesa de forma automática registros técnicos mínimos (como
+              dirección IP, fecha y hora de la petición, navegador y ruta solicitada) necesarios para
+              servir las páginas y proteger la seguridad del servicio.
+            </li>
+          </ul>
+        </section>
+
+        <section aria-labelledby="priv-finalidad">
+          <h2 id="priv-finalidad">3. Finalidad y base jurídica</h2>
+          <ul class="legal__list">
+            <li>
+              <strong>Atender consultas y preparar presupuestos personalizados:</strong> estudiar la
+              solicitud planteada y responder por correo electrónico. La base jurídica es la aplicación de
+              medidas precontractuales a petición de la persona interesada (art. 6.1.b del RGPD) o, en
+              consultas meramente informativas, la atención a la solicitud remitida voluntariamente.
+            </li>
+            <li>
+              <strong>Seguridad y funcionamiento técnico del sitio:</strong> interés legítimo del
+              responsable en garantizar la disponibilidad e integridad técnica de la web una vez publicada
+              (art. 6.1.f del RGPD).
+            </li>
+          </ul>
+          <p>No se toman decisiones automatizadas ni se envían comunicaciones comerciales no solicitadas.</p>
+        </section>
+
+        <section aria-labelledby="priv-terceros">
+          <h2 id="priv-terceros">4. Proveedores y servicios de terceros</h2>
+          <p>No cedemos tus datos a terceros con fines comerciales. Intervienen únicamente:</p>
+          <ul class="legal__list">
+            <li>
+              <strong>Proveedor de correo electrónico (Gmail / Google):</strong> la dirección activa actual
+              (<code>{email}</code>) utiliza el servicio Gmail prestado por Google Ireland Limited / Google
+              LLC, por lo que los correos recibidos y respondidos se alojan en su infraestructura. Antes de
+              publicar conviene confirmar si se mantendrá esta cuenta o un buzón bajo dominio propio y
+              detallar el régimen de encargados o transferencias internacionales aplicable.
+            </li>
+            <li>
+              <strong>Proveedor de alojamiento web (hosting) y dominio:</strong> pendiente de designar y
+              documentar antes de la puesta en producción. <Pendiente id="dominio" />
+            </li>
+            <li>
+              <strong>Canales futuros aún no activos:</strong> si más adelante se habilitan un formulario de
+              presupuesto (<Pendiente id="formulario" />) o atención por WhatsApp (<Pendiente
+                id="whatsapp"
+              />), esta política deberá actualizarse previamente para informar del servicio empleado.
+            </li>
+          </ul>
+        </section>
+
+        <section aria-labelledby="priv-conservacion">
+          <h2 id="priv-conservacion">5. Conservación y derechos</h2>
+          <p>
+            Los mensajes recibidos para solicitar información o presupuesto se conservarán durante el tiempo
+            necesario para atender la consulta y dar seguimiento a la propuesta y, si se formaliza un
+            encargo, durante los plazos legales fiscales y mercantiles aplicables.{' '}
+            <Pendiente id="privacidad" />
+          </p>
+          <p>
+            Puedes solicitar el acceso, rectificación, supresión, oposición, limitación del tratamiento o
+            portabilidad de tus datos escribiendo a{' '}
+            {email ? <a href={`mailto:${email}`}>{email}</a> : 'nuestro correo de contacto'}. Asimismo,
+            tienes derecho a presentar una reclamación ante la Agencia Española de Protección de Datos
+            (AEPD).
+          </p>
+        </section>
+
+        <section aria-labelledby="priv-cookies">
+          <h2 id="priv-cookies">6. Estado técnico sobre cookies y conexiones externas</h2>
+          <p>
+            El código actual del proyecto es estático, sirve la tipografía <em>Jost</em> desde archivos
+            locales propios y no incorpora herramientas de analítica, píxeles publicitarios, mapas
+            embebidos de terceros ni paneles de cookies.
+          </p>
+          <p>
+            <strong>Revisión pendiente antes de publicar:</strong> verificar con herramientas de red y
+            almacenamiento en el servidor de producción definitivo que ni el alojamiento, ni una posible
+            CDN, ni servicios futuros (como validación anti-spam en formularios) depositen cookies o
+            realicen conexiones a terceros no documentadas. <Pendiente id="cookiesTerceros" />
+          </p>
+        </section>
       </div>
     </div>
   </section>
@@ -21,8 +148,30 @@ import Pendiente from '../components/Pendiente.astro';
 
 <style>
   .legal {
-    max-width: 760px;
+    max-width: 780px;
     display: grid;
-    gap: var(--space-5);
+    gap: var(--space-6);
+  }
+  .legal h2 {
+    font-size: var(--fs-xl);
+    margin-bottom: var(--space-3);
+  }
+  .legal__alert {
+    padding: var(--space-5);
+    border-radius: var(--radius);
+    border: 1px dashed #9a5b00;
+    background: #fff4dc;
+    color: #6b3f00;
+    font-size: var(--fs-sm);
+  }
+  .legal__list {
+    display: grid;
+    gap: var(--space-3);
+  }
+  code {
+    font-size: 0.92em;
+    padding: 0.1em 0.35em;
+    border-radius: 4px;
+    background: var(--c-cream-2);
   }
 </style>

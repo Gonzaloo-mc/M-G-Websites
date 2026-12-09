@@ -20,6 +20,7 @@ const fullTitle = title ? `${title} · ${site.nombre}` : `${site.nombre} · Dise
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
+    {/* Control interno contra indexación accidental mientras el proyecto siga en borrador */}
     {site.borrador && <meta name="robots" content="noindex, nofollow" />}
     <meta name="theme-color" content="#131a2b" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
@@ -34,15 +35,9 @@ const fullTitle = title ? `${title} · ${site.nombre}` : `${site.nombre} · Dise
   </head>
   <body>
     <a class="skip-link" href="#contenido">Saltar al contenido</a>
-    {
-      site.borrador && (
-        <div class="draft-bar" role="note">
-          <strong>Versión de trabajo · Fase 1.</strong> Textos, rutas y datos en revisión. No
-          publicada.
-        </div>
-      )
-    }
-    <Header />
+    <slot name="header">
+      <Header />
+    </slot>
     <main id="contenido" tabindex="-1">
       <slot />
     </main>
@@ -51,15 +46,10 @@ const fullTitle = title ? `${title} · ${site.nombre}` : `${site.nombre} · Dise
 </html>
 
 <style>
-  .draft-bar {
-    padding: 0.4rem 1.25rem;
-    background: repeating-linear-gradient(-45deg, #fff4dc, #fff4dc 10px, #fdebc4 10px, #fdebc4 20px);
-    color: #6b3f00;
-    font-size: var(--fs-xs);
-    text-align: center;
-    border-bottom: 1px solid #f0d49a;
-  }
   main:focus {
     outline: none;
+  }
+  main > :global(.page-hero:first-child) {
+    padding-top: var(--space-5);
   }
 </style>

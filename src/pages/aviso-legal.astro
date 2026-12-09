@@ -2,19 +2,102 @@
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import Pendiente from '../components/Pendiente.astro';
+import { site } from '../data/site';
+
+const { email } = site.contacto;
 ---
 
-<Base title="Aviso legal" description="Aviso legal de M&G Websites.">
-  <PageHero title="Aviso legal" />
+<Base title="Aviso legal" description="Borrador de aviso legal de M&G Websites (pendiente de completar antes de publicar).">
+  <PageHero
+    eyebrow="Legal · Borrador en revisión"
+    title="Aviso legal"
+    lead="Borrador preparado a partir de la estructura real del sitio. No está listo para publicar: faltan los datos identificativos obligatorios del titular."
+  />
+
   <section class="section">
     <div class="container">
       <div class="legal">
-        <p>
-          En cumplimiento de la Ley 34/2002, de Servicios de la Sociedad de la Información y de Comercio
-          Electrónico (LSSI-CE), se informa de los datos identificativos del titular de esta web.
-        </p>
-        <Pendiente id="datosLegales" bloque />
-        <p>Texto completo pendiente de redactar y revisar antes de publicar la web.</p>
+        <div class="legal__alert" role="note">
+          <strong>Documento no listo para publicación.</strong> Antes de abrir la web al público deben
+          completarse y verificarse los datos marcados como pendientes conforme al artículo 10 de la Ley
+          34/2002 (LSSI-CE).
+        </div>
+
+        <section aria-labelledby="titular-lssi">
+          <h2 id="titular-lssi">1. Información general y titularidad</h2>
+          <p>
+            En cumplimiento del deber de información recogido en el artículo 10 de la Ley 34/2002, de 11 de
+            julio, de Servicios de la Sociedad de la Información y de Comercio Electrónico (LSSI-CE), se
+            hacen constar los datos actualmente confirmados de este sitio web y aquellos pendientes de
+            incorporar antes de su publicación:
+          </p>
+          <ul class="legal__list">
+            <li><strong>Denominación comercial:</strong> {site.nombre}</li>
+            {
+              email && (
+                <li>
+                  <strong>Correo electrónico de contacto:</strong>{' '}
+                  <a href={`mailto:${email}`}>{email}</a>
+                </li>
+              )
+            }
+            <li>
+              <strong>Titular o cotitulares (nombre completo o razón social), NIF y domicilio fiscal o profesional:</strong>{' '}
+              <Pendiente id="datosLegales" />
+            </li>
+            <li>
+              <strong>Dominio definitivo del sitio web:</strong> <Pendiente id="dominio" />
+            </li>
+            <li>
+              <strong>Datos registrales o de autorización/colegiación:</strong> confirmar únicamente si
+              resultan aplicables según la forma jurídica definitiva del titular.
+            </li>
+          </ul>
+        </section>
+
+        <section aria-labelledby="objeto-sitio">
+          <h2 id="objeto-sitio">2. Objeto y carácter informativo del sitio</h2>
+          <p>
+            Este sitio web tiene carácter informativo y presenta los servicios de diseño y desarrollo de
+            páginas web a medida de {site.nombre}, así como la vía de contacto por correo electrónico para
+            solicitar el estudio de un proyecto y su correspondiente presupuesto personalizado.
+          </p>
+          <p>
+            El contenido del sitio no constituye contratación electrónica directa ni oferta con precios
+            cerrados vinculantes; cada encargo requiere estudio previo y acuerdo expreso entre las partes.
+          </p>
+        </section>
+
+        <section aria-labelledby="propiedad-intelectual">
+          <h2 id="propiedad-intelectual">3. Propiedad intelectual e industrial</h2>
+          <p>
+            El diseño, código fuente de este sitio corporativo, logotipos, textos e ilustraciones
+            conceptuales de {site.nombre} están protegidos por la normativa de propiedad intelectual e
+            industrial y corresponden a sus legítimos titulares o se emplean bajo licencia adecuada.
+          </p>
+          <p>
+            Lo anterior es independiente del régimen aplicable a los encargos realizados para clientes, en
+            los que la entrega del código y la titularidad de dominio y alojamiento se rigen por las
+            condiciones acordadas en cada proyecto.
+          </p>
+        </section>
+
+        <section aria-labelledby="responsabilidad-enlaces">
+          <h2 id="responsabilidad-enlaces">4. Uso del sitio y enlaces</h2>
+          <p>
+            Quien acceda a este sitio se compromete a hacer un uso lícito de sus contenidos. En caso de que
+            el sitio incorpore enlaces a páginas o herramientas externas, {site.nombre} no ejerce control
+            sobre dichos sitios ajenos ni responde de sus contenidos o políticas propias.
+          </p>
+        </section>
+
+        <section aria-labelledby="legislacion-aplicable">
+          <h2 id="legislacion-aplicable">5. Legislación aplicable y revisión pendiente</h2>
+          <p>
+            Este aviso legal se rige por la legislación española. Queda pendiente la revisión jurídica final
+            del texto completo una vez confirmada la forma jurídica, domicilio y dominio de publicación.
+          </p>
+        </section>
       </div>
     </div>
   </section>
@@ -22,8 +105,24 @@ import Pendiente from '../components/Pendiente.astro';
 
 <style>
   .legal {
-    max-width: 760px;
+    max-width: 780px;
     display: grid;
-    gap: var(--space-5);
+    gap: var(--space-6);
+  }
+  .legal h2 {
+    font-size: var(--fs-xl);
+    margin-bottom: var(--space-3);
+  }
+  .legal__alert {
+    padding: var(--space-5);
+    border-radius: var(--radius);
+    border: 1px dashed #9a5b00;
+    background: #fff4dc;
+    color: #6b3f00;
+    font-size: var(--fs-sm);
+  }
+  .legal__list {
+    display: grid;
+    gap: var(--space-3);
   }
 </style>

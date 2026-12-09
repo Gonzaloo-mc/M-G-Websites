@@ -1,91 +1,139 @@
 ---
 import Base from '../layouts/Base.astro';
-import BrowserMock from '../components/story/BrowserMock.astro';
+import HomeHub from '../components/HomeHub.astro';
 import StoryScene from '../components/story/StoryScene.astro';
 import Pendiente from '../components/Pendiente.astro';
 import CtaFinal from '../components/CtaFinal.astro';
 import { escenas } from '../data/historia';
-import { propiedad, pasos } from '../data/contenido';
+import { servicios, elementosOpcionales, propiedad, pasos } from '../data/contenido';
 import { cta } from '../data/site';
 
-const [inicial, ...resto] = escenas;
 const total = escenas.length;
 ---
 
 <Base>
-  <!-- 1 · HERO: se entiende sin hacer scroll. Incluye la escena 1 de la historia. -->
-  <section class="hero" aria-labelledby="hero-titulo">
-    <div class="container hero__grid">
-      <div class="hero__text">
-        <span class="eyebrow">Diseño web para negocios · Guadalajara</span>
-        <h1 id="hero-titulo">
-          Tu negocio tiene mucho que ofrecer. <span class="hero__accent">Tu web debería demostrarlo.</span>
-        </h1>
-        <p class="lead">
-          Diseñamos webs claras que explican lo que haces y facilitan que te contacten. Para negocios de
-          cualquier sector, con un presupuesto personalizado tras estudiar tu proyecto.
-        </p>
-        <div class="btn-row">
-          <a class="btn btn--primary" href={cta.href}>{cta.label}</a>
-          <a class="btn btn--secondary" href="/proyectos/">Ver proyectos</a>
-        </div>
-        <a class="hero__skip" href="#tu-web-es-tuya">Saltar la historia ↓</a>
-      </div>
+  <HomeHub slot="header" />
 
-      <figure class="hero__figure" id={inicial.id} data-story-step={inicial.estado}>
-        <BrowserMock estado={inicial.estado} />
-        <figcaption>
-          <span class="hero__scene">Escena 1 de {total}</span>
-          <strong>{inicial.titulo}.</strong>{' '}
-          {inicial.texto}
-          <span class="visually-hidden">{inicial.descripcion}</span>
-        </figcaption>
-      </figure>
+  <!-- 1 · APERTURA DEL RECORRIDO (compacta, integrada antes de la primera escena) -->
+  <section class="opening" aria-labelledby="apertura-titulo">
+    <div class="container opening__grid">
+      <h1 id="apertura-titulo">Cuando alguien busca lo que ofreces, ¿qué encuentra?</h1>
+
+      <div class="opening__body">
+        <p class="opening__fact">
+          En España, 7 de cada 10 personas de entre 16 y 74 años buscaron información sobre productos o
+          servicios en internet en los tres meses anteriores a la encuesta del INE de 2025.{' '}
+          <a
+            class="opening__source"
+            href="https://ine.es/prensa/anexo_tablas/es/TICH2025.xlsx"
+            rel="noopener noreferrer"
+          >
+            Fuente: INE
+          </a>
+        </p>
+        <p class="opening__lead">
+          Si alguien quiere saber qué haces, dónde estás o cómo pedirte presupuesto, ¿puede averiguarlo sin
+          saltar de tu ficha de Maps a tus redes? Una web propia reúne esas respuestas en un solo sitio, sin
+          sustituir los canales que ya te funcionan.
+        </p>
+      </div>
     </div>
   </section>
 
-  <!-- 2 · HISTORIA (viñetas estáticas) -->
-  <section class="section section--alt story" aria-labelledby="historia-titulo">
+  <!-- 2 · RECORRIDO: 5 ESCENAS ESTÁTICAS + CIERRE EN TRANSICIÓN A «QUÉ HACEMOS» -->
+  <section class="section section--alt story" aria-label="Recorrido: de materiales sueltos a una web propia">
     <div class="container">
-      <div class="section__head">
-        <span class="eyebrow">Ejemplo conceptual · válido para cualquier sector</span>
-        <h2 id="historia-titulo">De información repartida a una web que se entiende</h2>
-        <p class="lead">
-          No empezamos de cero: partimos de lo que tu negocio ya tiene y lo convertimos en una web clara.
-        </p>
-        <p class="story__review" role="note">
-          <strong>En revisión:</strong> versión estática. El número de escenas, la posición del navegador
-          y las transiciones se decidirán al revisar esta versión.
-        </p>
-      </div>
+      <p class="story__demo-note">Ejemplo conceptual · una solución posible</p>
 
       {
-        resto.map((escena, i) => (
-          <StoryScene escena={escena} numero={i + 2} total={total} invertida={i % 2 === 1} />
+        escenas.map((escena, i) => (
+          <StoryScene escena={escena} numero={i + 1} total={total} invertida={i % 2 === 1} />
         ))
       }
 
-      <div class="story__bridge">
-        <p>
-          <strong>Eso es lo que hacemos:</strong> ordenar lo que ya tienes y convertirlo en una web que
-          explique tu negocio.
-        </p>
-        <div class="btn-row">
-          <a class="btn btn--primary" href={cta.href}>¿Hablamos de la tuya?</a>
-          <a class="link-arrow" href="/servicios/">Qué hacemos</a>
+      <div class="story__closing">
+        <div class="story__closing-copy">
+          <h2>Cuéntanos qué web necesitas.</h2>
+          <p>
+            Dinos qué quieres mostrar y qué te gustaría que hicieran tus clientes al entrar. A partir de ahí,
+            planteamos tu web.
+          </p>
         </div>
+        <a class="btn btn--primary" href={cta.href}>Quiero mi web</a>
       </div>
     </div>
   </section>
 
-  <!-- 3 · TU WEB ES TUYA (destino de «Saltar la historia») -->
-  <section class="section" id="tu-web-es-tuya" aria-labelledby="propiedad-titulo" tabindex="-1">
+  <!-- 3 · QUÉ HACEMOS (destino de «Servicios») -->
+  <section
+    class="section section--after-story"
+    id="que-hacemos"
+    aria-labelledby="que-hacemos-titulo"
+    tabindex="-1"
+  >
+    <div class="container">
+      <div class="services-head">
+        <div class="section__head services-head__main">
+          <span class="eyebrow">Servicios</span>
+          <h2 id="que-hacemos-titulo">Qué hacemos</h2>
+          <p class="lead">
+            Diseñamos la web que tu negocio necesita, sin paquetes cerrados. Cada proyecto se estudia y se
+            presupuesta a medida.
+          </p>
+          <Pendiente id="servicios" />
+        </div>
+
+        <p class="services-head__note">
+          En el primer trimestre de 2026, tenía página web el 82,9&nbsp;% de las empresas de 10 o más
+          empleados con conexión a internet. Entre las de menos de 10 empleados, el 36,2&nbsp;%,{' '}
+          <a
+            href="https://www.ine.es/dyngs/INEbase/operacion.htm?c=Estadistica_C&cid=1254736176743&menu=ultiDatos&idp=1254735576799"
+            rel="noopener noreferrer"
+          >
+            según el INE
+          </a>.
+        </p>
+      </div>
+
+      <div class="grid grid--3">
+        {
+          servicios.map((s) => (
+            <article class="card">
+              <h3>{s.titulo}</h3>
+              <p>{s.texto}</p>
+            </article>
+          ))
+        }
+      </div>
+
+      <div class="services-optional">
+        <div>
+          <h3>Lo que tu web puede incluir</h3>
+          <p>
+            Cada negocio es distinto. Elegimos contigo lo que tiene sentido para el tuyo; ninguno de estos
+            elementos es obligatorio.
+          </p>
+        </div>
+        <ul class="checklist services-optional__list">
+          {elementosOpcionales.map((e) => <li>{e}</li>)}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 · TU WEB ES TUYA -->
+  <section
+    class="section section--alt"
+    id="tu-web-es-tuya"
+    aria-labelledby="propiedad-titulo"
+    tabindex="-1"
+  >
     <div class="container">
       <div class="section__head">
-        <span class="eyebrow">Cómo trabajamos</span>
+        <span class="eyebrow">Sin ataduras</span>
         <h2 id="propiedad-titulo">Tu web es tuya</h2>
         <p class="lead">
-          Sin ataduras: tú mantienes el control de tu web desde el primer día.
+          Mantienes el control técnico y la titularidad de tu proyecto desde el primer día.
         </p>
       </div>
       <div class="grid grid--4">
@@ -98,65 +146,14 @@ const total = escenas.length;
           ))
         }
       </div>
-      <p class="section__more"><a class="link-arrow" href="/como-trabajamos/#presupuestos">Así preparamos tu presupuesto</a></p>
+      <p class="section__more">
+        <a class="link-arrow" href="/como-trabajamos/#presupuestos">Así preparamos tu presupuesto</a>
+      </p>
     </div>
   </section>
 
-  <!-- 4 · EQUIPO -->
-  <section class="section section--alt" aria-labelledby="equipo-titulo">
-    <div class="container team">
-      <div class="team__text">
-        <span class="eyebrow">Quiénes somos</span>
-        <h2 id="equipo-titulo">Somos Gonzalo y Mauro</h2>
-        <p class="lead">
-          Diseñamos webs para negocios, empezando por Guadalajara. Trabajamos de tú a tú: hablas
-          directamente con quienes diseñan y construyen tu web.
-        </p>
-        <Pendiente id="textos" />
-        <p class="section__more"><a class="link-arrow" href="/sobre-nosotros/">Conócenos</a></p>
-      </div>
-      <div class="team__people">
-        <div class="person">
-          <Pendiente id="fotosEquipo" bloque class="person__photo" />
-          <h3>Gonzalo</h3>
-          <Pendiente id="bioGonzalo" />
-        </div>
-        <div class="person">
-          <Pendiente id="fotosEquipo" bloque class="person__photo" />
-          <h3>Mauro</h3>
-          <Pendiente id="bioMauro" />
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 5 · PROYECTOS (opción B: conceptos identificados como tales) -->
-  <section class="section" aria-labelledby="proyectos-titulo">
-    <div class="container">
-      <div class="section__head">
-        <span class="eyebrow">Proyectos</span>
-        <h2 id="proyectos-titulo">Lo que podemos hacer por tu negocio</h2>
-        <p class="lead">
-          Mientras publicamos nuestros primeros proyectos, mostramos conceptos de diseño, siempre
-          identificados como tales.
-        </p>
-      </div>
-      <div class="grid grid--3">
-        {
-          [1, 2, 3].map((n) => (
-            <div class="card concept">
-              <span class="concept__badge">Concepto {String(n).padStart(2, '0')}</span>
-              <Pendiente id="proyectos" bloque />
-            </div>
-          ))
-        }
-      </div>
-      <p class="section__more"><a class="link-arrow" href="/proyectos/">Ver proyectos</a></p>
-    </div>
-  </section>
-
-  <!-- 6 · PROCESO RESUMIDO -->
-  <section class="section section--alt" aria-labelledby="proceso-titulo">
+  <!-- 5 · PROCESO RESUMIDO -->
+  <section class="section" aria-labelledby="proceso-titulo">
     <div class="container">
       <div class="section__head">
         <span class="eyebrow">Proceso</span>
@@ -173,7 +170,35 @@ const total = escenas.length;
           ))
         }
       </ol>
-      <p class="section__more"><a class="link-arrow" href="/como-trabajamos/#proceso">Ver el proceso completo</a></p>
+      <p class="section__more">
+        <a class="link-arrow" href="/como-trabajamos/#proceso">Ver el proceso completo</a>
+      </p>
+    </div>
+  </section>
+
+  <!-- 6 · SOBRE NOSOTROS (única mención a Guadalajara en el contenido comercial) -->
+  <section
+    class="studio-strip section--alt"
+    id="sobre-nosotros"
+    aria-labelledby="estudio-titulo"
+    tabindex="-1"
+  >
+    <div class="container">
+      <div class="studio-strip__box">
+        <div class="studio-strip__head">
+          <span class="eyebrow">Sobre nosotros · Guadalajara</span>
+          <h2 id="estudio-titulo">M&G Websites</h2>
+        </div>
+        <div class="studio-strip__body">
+          <p>
+            Somos un estudio de diseño y desarrollo web con base en Guadalajara, centrado en negocios de
+            cualquier sector. Trabajamos con trato directo, sin paquetes cerrados ni intermediarios:
+            estudiamos cada encargo a medida y entregamos una web clara cuyo dominio, alojamiento y código
+            quedan bajo control del cliente.
+          </p>
+          <Pendiente id="textos" />
+        </div>
+      </div>
     </div>
   </section>
 
@@ -182,124 +207,147 @@ const total = escenas.length;
 </Base>
 
 <style>
-  .hero {
-    padding-block: var(--space-8) var(--space-9);
-    overflow: hidden;
+  /* Apertura compacta en banda para no retrasar la primera escena */
+  .opening {
+    padding-block: var(--space-4) var(--space-5);
   }
-  .hero__grid {
+  .opening__grid {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-    gap: var(--space-7);
-    align-items: center;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: var(--space-6);
+    align-items: start;
   }
-  .hero h1 {
-    font-size: clamp(2.1rem, 1.4rem + 2.9vw, 3.6rem);
-  }
-  .hero__accent {
-    display: block;
-    color: var(--c-blue);
-  }
-  .hero .lead {
-    margin-bottom: var(--space-6);
-  }
-  .hero__skip {
-    display: inline-block;
-    margin-top: var(--space-5);
-    font-size: var(--fs-sm);
-    font-weight: 500;
-    color: var(--text-soft);
-  }
-  .hero__figure {
+  .opening h1 {
     margin: 0;
+    font-size: clamp(1.8rem, 1.3rem + 2.1vw, 2.85rem);
+    line-height: 1.12;
   }
-  .hero__figure figcaption {
-    margin-top: var(--space-4);
+  .opening__body {
+    display: grid;
+    gap: var(--space-3);
+  }
+  .opening__fact {
+    margin: 0;
+    padding-left: var(--space-4);
+    border-left: 2px solid var(--c-gold);
     font-size: var(--fs-sm);
     color: var(--text-soft);
-    max-width: 58ch;
   }
-  .hero__scene {
-    display: inline-block;
-    margin-right: 0.5em;
-    padding: 0.1em 0.6em;
-    border-radius: 999px;
-    background: var(--c-navy);
-    color: var(--c-cream);
+  .opening__source {
     font-size: var(--fs-xs);
-    font-weight: 600;
+    color: var(--text-soft);
+    white-space: nowrap;
   }
-  .hero__figure strong {
+  .opening__lead {
+    margin: 0;
+    font-size: var(--fs-base);
     color: var(--text);
   }
 
-  .story__review {
-    display: inline-block;
-    margin-top: var(--space-2);
-    padding: var(--space-2) var(--space-4);
-    border: 1px dashed #9a5b00;
-    border-radius: var(--radius-sm);
-    background: #fff4dc;
-    color: #6b3f00;
-    font-size: var(--fs-sm);
+  /* Recorrido estático + transición contenida hacia «Qué hacemos» */
+  .story {
+    padding-top: var(--space-5);
+    padding-bottom: clamp(2.5rem, 2rem + 2.5vw, 4.25rem);
   }
-  .story__bridge {
+  .story__demo-note {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin: 0 0 var(--space-2);
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--c-blue);
+  }
+  .story__demo-note::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+  .story :global(.scene:first-of-type) {
+    padding-top: var(--space-4);
+  }
+
+  .story__closing {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-5);
     align-items: center;
     justify-content: space-between;
-    margin-top: var(--space-6);
+    margin-top: var(--space-5);
     padding: var(--space-6);
     border-radius: var(--radius-lg);
-    background: var(--c-cream);
+    background: var(--bg);
+    border: 1px solid var(--border);
   }
-  .story__bridge p {
+  .story__closing-copy {
+    max-width: 52ch;
+  }
+  .story__closing-copy h2 {
+    margin-bottom: var(--space-2);
+    font-size: var(--fs-xl);
+  }
+  .story__closing-copy p {
     margin: 0;
+    color: var(--text-soft);
+  }
+
+  .section--after-story {
+    padding-top: clamp(2.75rem, 2.2rem + 2.8vw, 4.5rem);
+  }
+
+  .services-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+    gap: var(--space-6);
+    align-items: end;
+    margin-bottom: var(--space-7);
+  }
+  .services-head__main {
+    margin-bottom: 0;
+  }
+  .services-head__note {
+    margin: 0;
+    padding-left: var(--space-4);
+    border-left: 2px solid var(--border);
+    font-size: var(--fs-sm);
+    color: var(--text-soft);
+    max-width: 44ch;
+  }
+
+  .services-optional {
+    display: grid;
+    grid-template-columns: 0.9fr 1.1fr;
+    gap: var(--space-6);
+    align-items: start;
+    margin-top: var(--space-6);
+    padding: var(--space-6);
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+  }
+  .services-optional h3 {
     font-size: var(--fs-lg);
-    max-width: 46ch;
+    margin-bottom: var(--space-2);
+  }
+  .services-optional p {
+    margin: 0;
+    color: var(--text-soft);
+  }
+  .services-optional__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3) var(--space-5);
   }
 
   .section__more {
     margin: var(--space-6) 0 0;
   }
-  #tu-web-es-tuya:focus {
+  #que-hacemos:focus,
+  #tu-web-es-tuya:focus,
+  #sobre-nosotros:focus {
     outline: none;
-  }
-
-  .team {
-    display: grid;
-    grid-template-columns: 1fr 1.1fr;
-    gap: var(--space-7);
-    align-items: center;
-  }
-  .team__people {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--space-5);
-  }
-  .person h3 {
-    margin: var(--space-4) 0 var(--space-2);
-  }
-  .person :global(.person__photo) {
-    aspect-ratio: 4 / 5;
-  }
-
-  .concept {
-    display: grid;
-    gap: var(--space-4);
-  }
-  .concept__badge {
-    justify-self: start;
-    padding: 0.2em 0.7em;
-    border-radius: 999px;
-    background: var(--c-navy);
-    color: var(--c-cream);
-    font-size: var(--fs-xs);
-    font-weight: 600;
-    letter-spacing: 0.04em;
-  }
-  .concept :global(.pend--bloque) {
-    aspect-ratio: 4 / 3;
   }
 
   .steps {
@@ -308,21 +356,57 @@ const total = escenas.length;
     margin: 0;
   }
 
+  .studio-strip {
+    padding-block: var(--space-7);
+  }
+  .studio-strip__box {
+    display: grid;
+    grid-template-columns: minmax(0, 0.65fr) minmax(0, 1.35fr);
+    gap: var(--space-6);
+    align-items: start;
+    padding: var(--space-6);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+  }
+  .studio-strip__head h2 {
+    margin: 0;
+    font-size: var(--fs-xl);
+  }
+  .studio-strip__body p {
+    margin-bottom: var(--space-3);
+    color: var(--text-soft);
+    max-width: 64ch;
+  }
+
   @media (max-width: 960px) {
-    .hero {
-      padding-top: var(--space-6);
+    .opening {
+      padding-block: var(--space-3) var(--space-4);
     }
-    .hero__grid,
-    .team {
+    .opening__grid,
+    .services-head,
+    .services-optional {
       grid-template-columns: 1fr;
     }
-  }
-  @media (max-width: 520px) {
-    .team__people {
-      grid-template-columns: 1fr 1fr;
+    .opening__grid {
       gap: var(--space-3);
     }
-    .story__bridge {
+    .services-head {
+      gap: var(--space-4);
+      margin-bottom: var(--space-6);
+    }
+    .studio-strip__box {
+      grid-template-columns: 1fr;
+      gap: var(--space-3);
+    }
+  }
+  @media (max-width: 560px) {
+    .services-optional__list {
+      grid-template-columns: 1fr;
+    }
+    .story__closing,
+    .services-optional,
+    .studio-strip__box {
       padding: var(--space-5);
     }
   }

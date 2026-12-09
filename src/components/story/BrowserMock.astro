@@ -1,14 +1,17 @@
 ---
 /**
- * Navegador conceptual de la historia de Inicio.
+ * Viñetas conceptuales del storyboard de Inicio (versión estática).
  *
- * Un único conjunto de piezas (nombre, propuesta, servicios, ubicación,
- * horario y formas de contacto) que cambia de organización según `estado`.
- * La misma información aparece en todos los estados: solo cambia su orden,
- * su jerarquía y su aspecto. Es decorativo (aria-hidden): el significado lo
- * aportan los textos de cada escena y la descripción de la <figure>.
- *
- * Fase 1: estados estáticos. Fase 2 (pendiente): transiciones entre estados.
+ * 1. `disperso`: materiales reales y cuidados del negocio (tarjeta de contacto sin enlaces,
+ *    cartel de horario, plano ilustrado y nota sobre qué ofrece).
+ * 2. `orden`: boceto estructural flexible centrado en decisiones de jerarquía
+ *    (qué va primero, qué ocupa más espacio y cómo llegar al contacto), sin numeración.
+ * 3. `personalidad`: primer salto visual con cambio de composición editorial,
+ *    escala tipográfica e ilustración propia (no el boceto recoloreado).
+ * 4. `claridad`: elementos reconocibles de la escena 1 convertidos en acciones claras
+ *    (qué ofreces, horario de un vistazo, plano en «Cómo llegar» y contacto visible).
+ * 5. `terminada`: resultado con apertura potente en escritorio, páginas y títulos claros,
+ *    y composición móvil propia orientada al uso con el pulgar.
  */
 import type { EstadoMock } from '../../data/historia';
 
@@ -20,144 +23,525 @@ const { estado } = Astro.props;
 const ico = {
   tel: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',
   mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
-  chat: '<path d="M4 20l1.4-3.9A8 8 0 1 1 8.6 19.3Z"/>',
-  redes: '<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="m8.2 10.8 7.6-3.6M8.2 13.2l7.6 3.6"/>',
-  cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
   pin: '<path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12Z"/><circle cx="12" cy="9" r="2.5"/>',
   reloj: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  move: '<path d="M8 5 5 8l3 3M16 5l3 3-3 3M5 8h14"/>',
   menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+  arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
 };
-type Ico = keyof typeof ico;
 
-// Formas de contacto de ejemplo: ninguna es obligatoria ni protagonista.
-const canales: { i: Ico; t: string }[] = [
-  { i: 'tel', t: 'Teléfono' },
-  { i: 'mail', t: 'Correo' },
-  { i: 'chat', t: 'WhatsApp' },
-  { i: 'redes', t: 'Redes' },
-  { i: 'cal', t: 'Reservas' },
-];
+/* Plano vectorial compartido entre Escena 1 y Escena 4 («Cómo llegar») para reconocimiento inmediato */
+const mapSvgInner = `
+  <rect width="180" height="104" fill="#efe9dc" />
+  <path d="M0 24 Q65 18 180 38 L180 54 Q65 34 0 40 Z" fill="#d6e4d8" />
+  <rect x="14" y="56" width="44" height="32" rx="5" fill="#e3dac9" />
+  <rect x="74" y="60" width="52" height="28" rx="5" fill="#e3dac9" />
+  <rect x="138" y="14" width="30" height="22" rx="4" fill="#e3dac9" />
+  <path d="M-5 50 L185 50 M66 -5 L66 110 M132 -5 L118 110" stroke="#ffffff" stroke-width="7" fill="none" />
+`;
+
+/* Ilustración editorial de fachada / espacio luminoso (neutral para cualquier sector) en Escenas 3 y 5 */
+const editorialPhotoSvg = `
+  <rect width="200" height="220" fill="#e7cab1" />
+  <path d="M0 0 L200 0 L200 160 L0 198 Z" fill="#dfa184" />
+  <circle cx="154" cy="44" r="22" fill="#f7dba7" opacity="0.72" />
+  <path d="M34 220 L34 86 A56 56 0 0 1 146 86 L146 220 Z" fill="#163835" />
+  <path d="M46 220 L46 90 A44 44 0 0 1 134 90 L134 220 Z" fill="#faf4e8" />
+  <path d="M46 146 L134 114 L134 220 L46 220 Z" fill="#f2dfc4" />
+  <line x1="90" y1="46" x2="90" y2="220" stroke="#163835" stroke-width="3.5" />
+  <line x1="46" y1="128" x2="134" y2="128" stroke="#163835" stroke-width="3.5" />
+  <rect x="60" y="158" width="60" height="62" rx="3" fill="#e07a5f" opacity="0.88" />
+  <path d="M142 220 C142 182 164 166 184 162 C178 188 186 204 196 220 Z" fill="#1f4e4a" />
+  <circle cx="162" cy="176" r="13" fill="#29625d" />
+`;
+
+/* Ilustración editorial amplia de espacio/fachada luminosa a sangre para la web completa en Escena 5 */
+const scene5FeatureSvg = `
+  <rect width="280" height="220" fill="#e5c3a6" />
+  <path d="M0 0 L280 0 L280 168 L0 206 Z" fill="#dc9a7c" />
+  <polygon points="0,34 196,0 280,0 280,128 84,220 0,220" fill="#f7e3c4" opacity="0.34" />
+  <circle cx="226" cy="42" r="24" fill="#fbe3b2" opacity="0.82" />
+  <path d="M36 220 L36 74 A76 76 0 0 1 188 74 L188 220 Z" fill="#143532" />
+  <path d="M50 220 L50 78 A62 62 0 0 1 174 78 L174 220 Z" fill="#fbf5ea" />
+  <polygon points="50,152 174,112 174,220 50,220" fill="#f1dec2" />
+  <rect x="68" y="150" width="88" height="44" rx="4" fill="#d97a5e" />
+  <rect x="64" y="146" width="96" height="7" rx="2.5" fill="#9c4a38" />
+  <rect x="84" y="128" width="16" height="18" rx="3" fill="#1f4e4a" />
+  <circle cx="132" cy="136" r="9" fill="#e8b259" />
+  <line x1="112" y1="16" x2="112" y2="220" stroke="#143532" stroke-width="4" />
+  <line x1="50" y1="112" x2="174" y2="112" stroke="#143532" stroke-width="4" />
+  <path d="M196 220 C194 170 222 146 254 140 C244 174 256 196 270 220 Z" fill="#18433f" />
+  <path d="M226 220 C228 184 248 168 276 164 L280 220 Z" fill="#245c57" />
+  <circle cx="222" cy="166" r="16" fill="#2a6862" />
+`;
 ---
 
 <div class="bm-wrap">
   <div class="bm" data-estado={estado} aria-hidden="true">
-    <span class="bm__badge">Ejemplo conceptual</span>
-
-    <!-- Fragmentos externos (solo en «disperso»): la información existe, pero repartida -->
-    <div class="bm__frag bm__frag--redes">
-      <span class="bm__ico"><svg viewBox="0 0 24 24" set:html={ico.redes} /></span>
-      <span><b>Perfil en redes</b><i></i><i></i></span>
-    </div>
-    <div class="bm__frag bm__frag--mapa">
-      <span class="bm__ico"><svg viewBox="0 0 24 24" set:html={ico.pin} /></span>
-      <span><b>Ficha en mapas</b><small>Horario: consultar</small></span>
-    </div>
-    <div class="bm__frag bm__frag--chat">
-      <span class="bm__ico"><svg viewBox="0 0 24 24" set:html={ico.chat} /></span>
-      <span><small>Mensaje recibido</small>¿Dónde puedo ver lo que ofrecéis?</span>
-    </div>
-
-    <div class="bm__frame">
-      <div class="bm__bar">
-        <span class="bm__dots"><i></i><i></i><i></i></span>
-        <span class="bm__url">tunegocio.example</span>
-      </div>
-
-      <div class="bm__page">
-        <div class="bm__p bm__nav">
-          <span class="bm__name">Tu negocio</span>
-          <span class="bm__links"><i></i><i></i><i></i><i></i><i></i></span>
-          <span class="bm__menu"><svg viewBox="0 0 24 24" set:html={ico.menu} /></span>
-          <span class="bm__navcta">Contactar</span>
-        </div>
-
-        <div class="bm__p bm__hero">
-          <div class="bm__hero-text">
-            <span class="bm__h">Lo que ofreces, explicado en una frase</span>
-            <span class="bm__lines"><i></i><i></i></span>
+    {
+      estado === 'disperso' && (
+        /* ====== 1 · MATERIALES SUELTOS Y CUIDADOS DEL NEGOCIO (sin enlaces) ====== */
+        <div class="mat">
+          <!-- Tarjeta de contacto del negocio -->
+          <div class="mat__card mat__card--biz">
+            <span class="mat__brand">Tu negocio</span>
+            <span class="mat__rule" />
+            <span class="mat__row">
+              <svg viewBox="0 0 24 24" set:html={ico.tel} />
+              <span>900 000 000</span>
+            </span>
+            <span class="mat__row">
+              <svg viewBox="0 0 24 24" set:html={ico.mail} />
+              <span>hola@tunegocio.example</span>
+            </span>
           </div>
-          <div class="bm__img"><i></i><i></i><i></i></div>
-        </div>
 
-        <div class="bm__p bm__text">
-          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-        </div>
+          <!-- Cartel cuidado de horario -->
+          <div class="mat__card mat__card--hours">
+            <span class="mat__hang" />
+            <span class="mat__head">
+              <svg viewBox="0 0 24 24" set:html={ico.reloj} />
+              <b>Horario</b>
+            </span>
+            <span class="mat__slot">
+              <span>Lun – Vie</span>
+              <b>9:30 – 19:00</b>
+            </span>
+            <span class="mat__slot mat__slot--soft">
+              <span>Sábados</span>
+              <b>10:00 – 14:00</b>
+            </span>
+          </div>
 
-        <div class="bm__p bm__svc">
-          {
-            [1, 2, 3].map((n) => (
-              <div class="bm__svc-item">
-                <span class="bm__svc-shape" />
-                <b>Servicio {n}</b>
+          <!-- Recorte ilustrado de plano (vectorial propio, sin Google Maps) -->
+          <div class="mat__card mat__card--map">
+            <div class="mat__map-art">
+              <svg viewBox="0 0 180 104" class="mat__map-svg" set:html={mapSvgInner} />
+              <span class="mat__pin">
+                <svg viewBox="0 0 24 24" set:html={ico.pin} />
+              </span>
+            </div>
+            <span class="mat__map-cap">Plano · ubicación</span>
+          </div>
+
+          <!-- Nota cuidada sobre qué ofrece el negocio -->
+          <div class="mat__card mat__card--offer">
+            <span class="mat__kicker">Qué ofrece</span>
+            <i class="mat__line mat__line--strong" />
+            <i class="mat__line" />
+            <span class="mat__pills">
+              <span />
+              <span />
+              <span />
+            </span>
+          </div>
+        </div>
+      )
+    }
+
+    {
+      estado === 'orden' && (
+        /* ====== 2 · BOCETO FLEXIBLE: DECISIONES DE JERARQUÍA (sin numerar ni plantilla fija) ====== */
+        <div class="flex-sketch">
+          <div class="flex-sketch__sheet">
+            <div class="flex-sketch__top">
+              <span class="flex-sketch__mark" />
+              <span class="flex-sketch__nav">
                 <i />
                 <i />
+              </span>
+              <span class="flex-sketch__cta-node">Contacto</span>
+            </div>
+
+            <div class="flex-sketch__canvas">
+              <!-- Guías fantasma abiertas que indican que el espacio se adapta al negocio -->
+              <div class="flex-sketch__ghost flex-sketch__ghost--a" />
+              <div class="flex-sketch__ghost flex-sketch__ghost--b" />
+
+              <!-- Qué se ve primero: foco principal con tiradores de proporción -->
+              <div class="flex-sketch__mod flex-sketch__mod--first">
+                <span class="flex-sketch__handle flex-sketch__handle--tl" />
+                <span class="flex-sketch__handle flex-sketch__handle--tr" />
+                <span class="flex-sketch__handle flex-sketch__handle--bl" />
+                <span class="flex-sketch__handle flex-sketch__handle--br" />
+                <span class="flex-sketch__tag">Qué va primero</span>
+                <i class="w-80 strong" />
+                <i class="w-90" />
+                <span class="flex-sketch__cta-chip" />
               </div>
-            ))
-          }
-        </div>
 
-        <div class="bm__p bm__info">
-          <span class="bm__chip"
-            ><span class="bm__ico"><svg viewBox="0 0 24 24" set:html={ico.pin} /></span>Ubicación</span
-          >
-          <span class="bm__chip"
-            ><span class="bm__ico"><svg viewBox="0 0 24 24" set:html={ico.reloj} /></span>Horario</span
-          >
-        </div>
-
-        <div class="bm__p bm__contact">
-          <span class="bm__contact-title">Cómo contactar</span>
-          <span class="bm__chips">
-            {
-              canales.map((c) => (
-                <span class="bm__chip">
-                  <span class="bm__ico">
-                    <svg viewBox="0 0 24 24" set:html={ico[c.i]} />
-                  </span>
-                  {c.t}
+              <!-- Espacio ajustable según peso visual -->
+              <div class="flex-sketch__mod flex-sketch__mod--space">
+                <span class="flex-sketch__axis">
+                  <svg viewBox="0 0 24 24" set:html={ico.move} />
                 </span>
-              ))
-            }
-          </span>
-        </div>
-      </div>
-      <span class="bm__more">↓</span>
-    </div>
+                <span class="flex-sketch__hint">Espacio adaptable</span>
+              </div>
 
-    <!-- Anotaciones (solo en «claridad» y «movil») -->
-    <span class="bm__note bm__note--oferta">Qué ofreces, a primera vista</span>
-    <span class="bm__note bm__note--info">Dónde y cuándo, sin buscar</span>
-    <span class="bm__note bm__note--contacto">Varias formas de contactar, según tu negocio</span>
-    <span class="bm__note bm__note--movil1">Lo esencial, nada más abrir</span>
-    <span class="bm__note bm__note--movil2">El siguiente paso, a mano y sin un canal impuesto</span>
+              <!-- Fila inferior con reparto desigual + recorrido claro hacia el contacto -->
+              <div class="flex-sketch__row">
+                <div class="flex-sketch__mod flex-sketch__mod--wide">
+                  <i class="w-55 strong" />
+                  <i class="w-85" />
+                </div>
+                <div class="flex-sketch__mod flex-sketch__mod--path">
+                  <span class="flex-sketch__path-line" />
+                  <span class="flex-sketch__target">
+                    <span>Contacto</span>
+                    <svg viewBox="0 0 24 24" set:html={ico.arrow} />
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )
+    }
+
+    {
+      estado === 'personalidad' && (
+        /* ====== 3 · DIRECCIÓN VISUAL PROPIA (salto de composición, escala tipográfica e imagen) ====== */
+        <div class="bm__frame bm__frame--identity">
+          <div class="bm__bar">
+            <span class="bm__dots"><i /><i /><i /></span>
+            <span class="bm__url">tunegocio.example</span>
+          </div>
+
+          <div class="id-stage">
+            <div class="id-stage__editorial">
+              <div class="id-stage__mast">
+                <span class="id-stage__brand">Tu negocio</span>
+                <span class="id-stage__swatches">
+                  <b class="sw-forest" />
+                  <b class="sw-terra" />
+                  <b class="sw-ochre" />
+                </span>
+              </div>
+
+              <div class="id-stage__focus">
+                <span class="id-stage__rule" />
+                <strong class="id-stage__display">
+                  Carácter propio <em>en pantalla</em>
+                </strong>
+                <div class="id-stage__lead">
+                  <i class="w-90" />
+                  <i class="w-70" />
+                </div>
+              </div>
+
+              <div class="id-stage__foot">
+                <span class="id-stage__cta">Conocer más</span>
+              </div>
+            </div>
+
+            <div class="id-stage__visual">
+              <div class="id-stage__photo">
+                <svg
+                  viewBox="0 0 200 220"
+                  preserveAspectRatio="xMidYMid slice"
+                  class="id-stage__svg"
+                  set:html={editorialPhotoSvg}
+                />
+              </div>
+              <span class="id-stage__caption">Imagen · luz y tono propios</span>
+            </div>
+          </div>
+        </div>
+      )
+    }
+
+    {
+      estado === 'claridad' && (
+        /* ====== 4 · ELEMENTOS DE LA ESCENA 1 CONVERTIDOS EN ACCIONES CLARAS ====== */
+        <div class="bm__frame bm__frame--clarity">
+          <div class="bm__bar">
+            <span class="bm__dots"><i /><i /><i /></span>
+            <span class="bm__url">tunegocio.example</span>
+          </div>
+
+          <div class="cl-web">
+            <div class="cl-web__nav">
+              <span class="cl-web__brand">Tu negocio</span>
+              <span class="cl-web__anchors">
+                <span>Qué ofrecemos</span>
+                <span>Horario</span>
+                <span>Cómo llegar</span>
+              </span>
+              <span class="cl-web__cta">Contactar</span>
+            </div>
+
+            <!-- 1. De la nota «Qué ofrece» a un resumen claro de actividad -->
+            <div class="cl-web__offer">
+              <div class="cl-web__offer-copy">
+                <span class="cl-web__kicker">Qué ofrecemos</span>
+                <strong class="cl-web__offer-title">Lo que haces, explicado sin rodeos</strong>
+                <span class="cl-web__offer-lines">
+                  <i class="w-85" />
+                  <i class="w-55" />
+                </span>
+              </div>
+              <div class="cl-web__offer-tags">
+                <span />
+                <span />
+                <span />
+              </div>
+            </div>
+
+            <!-- 2. Horario de un vistazo + Plano convertido en «Cómo llegar» + Contacto visible -->
+            <div class="cl-web__actions">
+              <div class="cl-card cl-card--hours">
+                <span class="cl-card__head">
+                  <svg viewBox="0 0 24 24" set:html={ico.reloj} />
+                  <b>Horario</b>
+                </span>
+                <div class="cl-card__slots">
+                  <span class="cl-card__slot">
+                    <span>Lun – Vie</span>
+                    <b>9:30 – 19:00</b>
+                  </span>
+                  <span class="cl-card__slot">
+                    <span>Sábados</span>
+                    <b>10:00 – 14:00</b>
+                  </span>
+                </div>
+                <span class="cl-card__note">De un vistazo</span>
+              </div>
+
+              <div class="cl-card cl-card--map">
+                <div class="cl-card__map-box">
+                  <svg
+                    viewBox="0 0 180 104"
+                    preserveAspectRatio="xMidYMid slice"
+                    class="cl-card__map-svg"
+                    set:html={mapSvgInner}
+                  />
+                  <span class="cl-card__pin">
+                    <svg viewBox="0 0 24 24" set:html={ico.pin} />
+                  </span>
+                </div>
+                <span class="cl-card__action-link">
+                  <span>Cómo llegar</span>
+                  <svg viewBox="0 0 24 24" set:html={ico.arrow} />
+                </span>
+              </div>
+
+              <div class="cl-card cl-card--contact">
+                <div>
+                  <b class="cl-card__contact-title">Contacto</b>
+                  <span class="cl-card__mail">hola@tunegocio.example</span>
+                </div>
+                <div class="cl-card__btns">
+                  <span class="cl-card__btn cl-card__btn--solid">
+                    <svg viewBox="0 0 24 24" set:html={ico.tel} />
+                    <span>900 000 000</span>
+                  </span>
+                  <span class="cl-card__btn cl-card__btn--ghost">
+                    <svg viewBox="0 0 24 24" set:html={ico.mail} />
+                    <span>Escribir</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )
+    }
+
+    {
+      estado === 'terminada' && (
+        /* ====== 5 · WEB COMPLETA EN ESCRITORIO + PANTALLA MÓVIL PROPIA DE ACCIONES ====== */
+        <div class="s5">
+          <!-- Escritorio: arranque editorial con gran imagen + continuación de secciones reales -->
+          <div class="s5-desk">
+            <div class="s5-chrome">
+              <span class="s5-dots">
+                <b />
+                <b />
+                <b />
+              </span>
+              <span class="s5-tab">Tu negocio · Servicios y contacto</span>
+              <span class="s5-url">tunegocio.example</span>
+            </div>
+
+            <div class="s5-nav">
+              <span class="s5-brand">Tu negocio</span>
+              <span class="s5-links">
+                <span>Servicios</span>
+                <span>Horario</span>
+                <span>Cómo llegar</span>
+              </span>
+              <span class="s5-nav-cta">Contacto</span>
+            </div>
+
+            <div class="s5-hero">
+              <div class="s5-hero__copy">
+                <span class="s5-kicker">Trato directo · a medida</span>
+                <strong class="s5-headline">
+                  Todo lo que hacemos, <em>claro desde la entrada.</em>
+                </strong>
+                <p class="s5-lead">
+                  Consulta qué ofrecemos, nuestro horario habitual y cómo llegar o escribirnos sin dar vueltas.
+                </p>
+                <div class="s5-actions">
+                  <span class="s5-btn-primary">Contactar</span>
+                  <span class="s5-btn-ghost">Cómo llegar →</span>
+                </div>
+              </div>
+
+              <div class="s5-hero__media">
+                <svg
+                  viewBox="0 0 280 220"
+                  preserveAspectRatio="xMidYMid slice"
+                  class="s5-media-svg"
+                  set:html={scene5FeatureSvg}
+                />
+              </div>
+            </div>
+
+            <!-- Continuación visible de la página: servicios, horario + contacto y plano «Cómo llegar» -->
+            <div class="s5-sections">
+              <div class="s5-sec s5-sec--services">
+                <span class="s5-sec__kicker">Servicios</span>
+                <ul class="s5-service-list">
+                  <li>
+                    <b>Atención y estudio inicial</b>
+                    <span>Valoramos lo que necesitas</span>
+                  </li>
+                  <li>
+                    <b>Servicio adaptado a tu caso</b>
+                    <span>Propuesta clara y a medida</span>
+                  </li>
+                  <li>
+                    <b>Trato directo</b>
+                    <span>Sin rodeos ni intermediarios</span>
+                  </li>
+                </ul>
+              </div>
+
+              <div class="s5-sec s5-sec--hours">
+                <span class="s5-sec__head">
+                  <svg viewBox="0 0 24 24" set:html={ico.reloj} />
+                  <b>Horario</b>
+                </span>
+                <span class="s5-slot">
+                  <span>Lun – Vie</span>
+                  <b>9:30 – 19:00</b>
+                </span>
+                <span class="s5-slot">
+                  <span>Sábados</span>
+                  <b>10:00 – 14:00</b>
+                </span>
+                <div class="s5-contact-inline">
+                  <span>900 000 000</span>
+                  <span>hola@tunegocio.example</span>
+                </div>
+              </div>
+
+              <div class="s5-sec s5-sec--map">
+                <div class="s5-map-frame">
+                  <svg
+                    viewBox="0 0 180 104"
+                    preserveAspectRatio="xMidYMid slice"
+                    class="s5-map-svg"
+                    set:html={mapSvgInner}
+                  />
+                  <span class="s5-map-pin">
+                    <svg viewBox="0 0 24 24" set:html={ico.pin} />
+                  </span>
+                </div>
+                <span class="s5-map-btn">
+                  <span>Cómo llegar</span>
+                  <svg viewBox="0 0 24 24" set:html={ico.arrow} />
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Móvil: vista vertical propia con acciones grandes (sin repetir la portada reducida) -->
+          <div class="s5-phone">
+            <div class="s5-phone__notch"><span /></div>
+
+            <div class="s5-phone__body">
+              <div class="s5-phone__top">
+                <b>Tu negocio</b>
+                <svg viewBox="0 0 24 24" set:html={ico.menu} />
+              </div>
+
+              <span class="s5-phone__label">Acceso rápido en móvil</span>
+
+              <div class="s5-phone__call">
+                <span class="s5-phone__call-ico">
+                  <svg viewBox="0 0 24 24" set:html={ico.tel} />
+                </span>
+                <div class="s5-phone__call-copy">
+                  <b>Llamar</b>
+                  <span>900 000 000</span>
+                </div>
+              </div>
+
+              <div class="s5-phone__map-card">
+                <div class="s5-phone__map-art">
+                  <svg
+                    viewBox="0 0 180 104"
+                    preserveAspectRatio="xMidYMid slice"
+                    class="s5-map-svg"
+                    set:html={mapSvgInner}
+                  />
+                  <span class="s5-phone__pin">
+                    <svg viewBox="0 0 24 24" set:html={ico.pin} />
+                  </span>
+                </div>
+                <span class="s5-phone__route">
+                  <span>Cómo llegar</span>
+                  <svg viewBox="0 0 24 24" set:html={ico.arrow} />
+                </span>
+              </div>
+
+              <div class="s5-phone__hours">
+                <span class="s5-phone__hours-head">
+                  <svg viewBox="0 0 24 24" set:html={ico.reloj} />
+                  <b>Horario</b>
+                </span>
+                <span class="s5-phone__slot">
+                  <span>Lun – Vie</span>
+                  <b>9:30 – 19:00</b>
+                </span>
+                <span class="s5-phone__slot">
+                  <span>Sábados</span>
+                  <b>10:00 – 14:00</b>
+                </span>
+              </div>
+
+              <div class="s5-phone__mail">
+                <svg viewBox="0 0 24 24" set:html={ico.mail} />
+                <span>hola@tunegocio.example</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      )
+    }
   </div>
 </div>
 
 <style>
-  /* ====== Escenario ====== */
   .bm-wrap {
     container-type: inline-size;
     width: 100%;
   }
   .bm {
-    --mk-bg: #ffffff;
-    --mk-ink: #4b5563;
-    --mk-soft: #d7dbe1;
-    --mk-line: #e5e7eb;
-    --mk-accent: #9ca3af;
-    --mk-accent-ink: #ffffff;
-    --mk-head-font: system-ui, sans-serif;
     position: relative;
-    aspect-ratio: 50 / 43;
-    font-size: clamp(5.2px, 1.85cqi, 14px);
+    aspect-ratio: 50 / 39;
+    font-size: clamp(5.4px, 1.85cqi, 13.5px);
     line-height: 1.35;
     font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
     user-select: none;
+    border-radius: 1em;
   }
   .bm svg {
     display: block;
-    width: 1.15em;
-    height: 1.15em;
+    width: 1.08em;
+    height: 1.08em;
     fill: none;
     stroke: currentColor;
     stroke-width: 2;
@@ -166,610 +550,1317 @@ const canales: { i: Ico; t: string }[] = [
   }
   .bm i {
     display: block;
-    height: 0.45em;
+    height: 0.44em;
     border-radius: 1em;
-    background: var(--mk-soft);
+    background: #d8cebe;
+  }
+  .bm i.strong {
+    height: 0.56em;
+    width: 58%;
+    background: #4b5d5a;
   }
 
-  .bm__badge {
+  .w-55 {
+    width: 55% !important;
+  }
+  .w-70 {
+    width: 70% !important;
+  }
+  .w-80 {
+    width: 80% !important;
+  }
+  .w-85 {
+    width: 85% !important;
+  }
+  .w-90 {
+    width: 90% !important;
+  }
+
+  /* ======================================================================
+     1 · MATERIALES SUELTOS DEL NEGOCIO (cuidados, sin web vieja ni enlaces)
+     ====================================================================== */
+  .mat {
     position: absolute;
-    top: 0;
-    left: 0;
-    z-index: 5;
-    padding: 0.35em 0.9em;
-    border-radius: 999px;
-    background: var(--c-navy);
-    color: var(--c-cream);
-    font-family: var(--font);
-    font-size: 0.95em;
-    font-weight: 600;
-    letter-spacing: 0.04em;
+    inset: 2% 1%;
+    border-radius: 1.1em;
+    background:
+      radial-gradient(circle at 22% 24%, rgb(255 255 255 / 0.72), transparent 56%),
+      #ece4d4;
+    border: 1px solid #d8ccb7;
+  }
+  .mat__card {
+    position: absolute;
+    background: #ffffff;
+    border-radius: 0.75em;
+    border: 1px solid rgb(19 26 43 / 0.1);
+    box-shadow: 0 10px 26px rgb(19 26 43 / 0.1);
+    color: #1e293b;
   }
 
-  /* ====== Marco del navegador ====== */
+  .mat__card--biz {
+    top: 7%;
+    left: 5%;
+    width: 48%;
+    padding: 0.95em 1.05em;
+    transform: rotate(-2deg);
+    background: #fffdf9;
+  }
+  .mat__brand {
+    display: block;
+    font-family: Georgia, 'Iowan Old Style', serif;
+    font-weight: 700;
+    font-size: 1.26em;
+    color: #163835;
+  }
+  .mat__rule {
+    display: block;
+    width: 2.6em;
+    height: 2px;
+    margin: 0.45em 0 0.6em;
+    background: #e07a5f;
+  }
+  .mat__row {
+    display: flex;
+    align-items: center;
+    gap: 0.45em;
+    margin-top: 0.35em;
+    font-size: 0.85em;
+    color: #334155;
+  }
+  .mat__row svg {
+    color: #1f4e4a;
+    flex: none;
+  }
+
+  .mat__card--hours {
+    top: 6%;
+    right: 5%;
+    width: 38%;
+    padding: 0.85em 0.95em;
+    transform: rotate(2.1deg);
+    background: #163835;
+    color: #faf6ef;
+  }
+  .mat__hang {
+    display: block;
+    width: 0.55em;
+    height: 0.55em;
+    margin: 0 auto 0.45em;
+    border-radius: 50%;
+    border: 1.5px solid #f2c9a8;
+  }
+  .mat__head {
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+    margin-bottom: 0.55em;
+    font-size: 0.95em;
+    color: #f4b860;
+  }
+  .mat__slot {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.4em;
+    padding-top: 0.35em;
+    border-top: 1px solid rgb(250 246 239 / 0.16);
+    font-size: 0.78em;
+  }
+  .mat__slot--soft {
+    margin-top: 0.3em;
+    opacity: 0.86;
+  }
+
+  .mat__card--map {
+    bottom: 6%;
+    left: 6.5%;
+    width: 45%;
+    padding: 0.55em;
+    transform: rotate(1.4deg);
+  }
+  .mat__map-art {
+    position: relative;
+    border-radius: 0.5em;
+    overflow: hidden;
+    border: 1px solid #dfd5c4;
+  }
+  .bm svg.mat__map-svg {
+    width: 100%;
+    height: auto;
+    stroke: none;
+  }
+  .mat__pin {
+    position: absolute;
+    left: 53%;
+    top: 42%;
+    transform: translate(-50%, -85%);
+    display: grid;
+    place-items: center;
+    width: 2em;
+    height: 2em;
+    border-radius: 50%;
+    background: #e07a5f;
+    color: #ffffff;
+    box-shadow: 0 4px 10px rgb(0 0 0 / 0.2);
+  }
+  .mat__map-cap {
+    display: block;
+    margin-top: 0.42em;
+    font-size: 0.8em;
+    font-weight: 600;
+    color: #475569;
+  }
+
+  .mat__card--offer {
+    bottom: 8%;
+    right: 5.5%;
+    width: 37%;
+    padding: 0.9em 0.98em;
+    transform: rotate(-1.7deg);
+    background: #faf6ef;
+  }
+  .mat__kicker {
+    display: inline-block;
+    margin-bottom: 0.55em;
+    font-size: 0.78em;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #9c4a38;
+  }
+  .mat__line {
+    margin-bottom: 0.42em;
+    background: #d5c9b6;
+  }
+  .mat__line--strong {
+    width: 78%;
+    height: 0.56em;
+    background: #1f3d3a;
+  }
+  .mat__pills {
+    display: flex;
+    gap: 0.35em;
+    margin-top: 0.62em;
+  }
+  .mat__pills span {
+    height: 1.1em;
+    flex: 1;
+    border-radius: 999px;
+    background: #e6ddce;
+    border: 1px solid #d7cbb7;
+  }
+
+  /* ======================================================================
+     2 · BOCETO FLEXIBLE: DECISIONES DE JERARQUÍA
+     ====================================================================== */
+  .flex-sketch {
+    position: absolute;
+    inset: 2% 1.5%;
+    padding: 1.05em;
+    border-radius: 1.05em;
+    background-color: #f3f6fa;
+    background-image: radial-gradient(#b6c4d6 0.9px, transparent 0.9px);
+    background-size: 1.15em 1.15em;
+    border: 1px solid #cbd5e1;
+  }
+  .flex-sketch__sheet {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 0.8em;
+    padding: 0.9em 1.1em;
+    border-radius: 0.75em;
+    background: rgb(255 255 255 / 0.84);
+    border: 1px solid #cbd5e1;
+  }
+  .flex-sketch__top {
+    display: flex;
+    align-items: center;
+    gap: 0.65em;
+    padding-bottom: 0.55em;
+    border-bottom: 1px dashed #cbd5e1;
+  }
+  .flex-sketch__mark {
+    margin-right: auto;
+    width: 5.2em;
+    height: 0.72em;
+    border-radius: 999px;
+    background: #94a3b8;
+  }
+  .flex-sketch__nav {
+    display: flex;
+    gap: 0.5em;
+  }
+  .flex-sketch__nav i {
+    width: 2.2em;
+    background: #cbd5e1;
+  }
+  .flex-sketch__cta-node {
+    padding: 0.16em 0.65em;
+    border-radius: 999px;
+    border: 1.5px dashed #2563eb;
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-size: 0.72em;
+    font-weight: 700;
+  }
+
+  .flex-sketch__canvas {
+    position: relative;
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1.32fr 0.78fr;
+    grid-template-rows: 1.25fr 0.82fr;
+    gap: 0.8em;
+  }
+  .flex-sketch__ghost {
+    position: absolute;
+    border: 1.25px dashed #93c5fd;
+    border-radius: 0.6em;
+    pointer-events: none;
+  }
+  .flex-sketch__ghost--a {
+    inset: -0.32em 26% 36% -0.32em;
+  }
+  .flex-sketch__ghost--b {
+    inset: 52% -0.32em -0.32em 48%;
+  }
+
+  .flex-sketch__mod {
+    position: relative;
+    padding: 0.8em 0.9em;
+    border-radius: 0.6em;
+    background: #ffffff;
+    border: 1.5px solid #94a3b8;
+    display: grid;
+    align-content: center;
+    gap: 0.42em;
+  }
+  .flex-sketch__mod i {
+    background: #cbd5e1;
+  }
+  .flex-sketch__mod i.strong {
+    background: #475569;
+  }
+  .flex-sketch__mod--first {
+    border-color: #3b82f6;
+    background: #ffffff;
+    box-shadow: 0 6px 18px rgb(37 99 235 / 0.08);
+  }
+  .flex-sketch__tag {
+    justify-self: start;
+    padding: 0.12em 0.52em;
+    border-radius: 4px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-size: 0.68em;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+  .flex-sketch__cta-chip {
+    width: 4.8em;
+    height: 1.05em;
+    margin-top: 0.15em;
+    border-radius: 999px;
+    border: 1.5px solid #60a5fa;
+    background: #dbeafe;
+  }
+
+  .flex-sketch__handle {
+    position: absolute;
+    width: 0.52em;
+    height: 0.52em;
+    background: #ffffff;
+    border: 1.5px solid #2563eb;
+    border-radius: 1px;
+  }
+  .flex-sketch__handle--tl {
+    top: -0.28em;
+    left: -0.28em;
+  }
+  .flex-sketch__handle--tr {
+    top: -0.28em;
+    right: -0.28em;
+  }
+  .flex-sketch__handle--bl {
+    bottom: -0.28em;
+    left: -0.28em;
+  }
+  .flex-sketch__handle--br {
+    bottom: -0.28em;
+    right: -0.28em;
+  }
+
+  .flex-sketch__mod--space {
+    place-items: center;
+    background: #f8fafc;
+    border-style: dashed;
+    gap: 0.3em;
+  }
+  .flex-sketch__axis {
+    display: inline-grid;
+    place-items: center;
+    width: 2.15em;
+    height: 2.15em;
+    border-radius: 50%;
+    background: #eff6ff;
+    color: #2563eb;
+  }
+  .flex-sketch__hint {
+    font-size: 0.68em;
+    font-weight: 600;
+    color: #64748b;
+  }
+
+  .flex-sketch__row {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1.45fr 0.85fr;
+    gap: 0.8em;
+  }
+  .flex-sketch__mod--path {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.45em;
+    border-style: dashed;
+    border-color: #60a5fa;
+    background: #f8fbff;
+  }
+  .flex-sketch__path-line {
+    flex: 1;
+    border-top: 1.5px dashed #3b82f6;
+  }
+  .flex-sketch__target {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.28em;
+    padding: 0.28em 0.68em;
+    border-radius: 999px;
+    background: #1e40af;
+    color: #ffffff;
+    font-size: 0.74em;
+    font-weight: 700;
+  }
+  .flex-sketch__target svg {
+    width: 0.95em;
+    height: 0.95em;
+  }
+
+  /* ======================================================================
+     MARCO COMÚN DE VENTANA WEB (Escenas 3 y 4)
+     ====================================================================== */
   .bm__frame {
     position: absolute;
-    inset: 9% 3% 3% 3%;
+    inset: 2.5% 2%;
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    border-radius: 0.9em;
-    background: var(--mk-bg);
+    border-radius: 0.95em;
+    background: #faf6ef;
     box-shadow: var(--shadow-lg);
-    border: 1px solid rgb(19 26 43 / 0.12);
+    border: 1px solid rgb(19 26 43 / 0.14);
   }
   .bm__bar {
     display: flex;
     align-items: center;
-    gap: 0.8em;
-    padding: 0.55em 0.8em;
-    background: #eef0f3;
-    border-bottom: 1px solid #e1e4e8;
+    gap: 0.65em;
+    padding: 0.46em 0.85em;
+    background: #ede6d8;
+    border-bottom: 1px solid #dfd6c5;
   }
   .bm__dots {
     display: flex;
-    gap: 0.35em;
+    gap: 0.3em;
   }
   .bm__dots i {
-    width: 0.6em;
-    height: 0.6em;
+    width: 0.56em;
+    height: 0.56em;
     border-radius: 50%;
-    background: #c9ced6;
+    background: #c5bba8;
   }
   .bm__url {
     flex: 1;
-    max-width: 22em;
-    padding: 0.2em 0.9em;
+    max-width: 17em;
+    padding: 0.16em 0.8em;
     border-radius: 999px;
-    background: #fff;
-    color: #6b7280;
-    font-size: 0.85em;
-  }
-  .bm__more {
-    display: none;
+    background: #ffffff;
+    color: #5f6c69;
+    font-size: 0.8em;
   }
 
-  /* ====== Página: disposición ordenada (base) ====== */
-  .bm__page {
+  /* ======================================================================
+     3 · DIRECCIÓN VISUAL PROPIA (composición editorial, escala e imagen)
+     ====================================================================== */
+  .id-stage {
     flex: 1;
     display: grid;
-    grid-template-columns: 1.25fr 1fr;
-    grid-template-areas:
-      'nav nav'
-      'hero hero'
-      'svc svc'
-      'info contact';
-    align-content: start;
-    gap: 0.9em 1em;
-    padding: 0.9em 1.3em 1.2em;
-    color: var(--mk-ink);
-    overflow: hidden;
+    grid-template-columns: 1.12fr 0.88fr;
+    gap: 1.15em;
+    padding: 1.1em 1.25em;
+    background:
+      linear-gradient(90deg, #faf6ef 62%, #f1e8d8 62%);
+    color: #163835;
+    align-items: stretch;
   }
-  .bm__nav {
-    grid-area: nav;
+  .id-stage__editorial {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-block: 0.15em;
+  }
+  .id-stage__mast {
     display: flex;
     align-items: center;
-    gap: 1em;
-    padding-bottom: 0.7em;
-    border-bottom: 1px solid var(--mk-line);
+    justify-content: space-between;
+    gap: 0.5em;
   }
-  .bm__name {
-    margin-right: auto;
-    font-family: var(--mk-head-font);
+  .id-stage__brand {
+    font-family: Georgia, 'Iowan Old Style', serif;
     font-weight: 700;
     font-size: 1.15em;
-    color: var(--mk-ink);
+    letter-spacing: -0.01em;
   }
-  .bm__links {
+  .id-stage__swatches {
     display: flex;
-    gap: 0.8em;
+    gap: 0.3em;
   }
-  .bm__links i {
-    width: 2.6em;
+  .id-stage__swatches b {
+    width: 0.78em;
+    height: 0.78em;
+    border-radius: 50%;
+    border: 1px solid rgb(22 56 53 / 0.15);
   }
-  .bm__links i:nth-child(n + 4) {
-    display: none;
+  .sw-forest {
+    background: #163835;
   }
-  .bm__menu {
-    display: none;
+  .sw-terra {
+    background: #e07a5f;
   }
-  .bm__navcta {
-    padding: 0.3em 0.9em;
+  .sw-ochre {
+    background: #f4b860;
+  }
+  .id-stage__focus {
+    display: grid;
+    gap: 0.72em;
+  }
+  .id-stage__rule {
+    display: block;
+    width: 2.8em;
+    height: 2.5px;
+    background: #e07a5f;
+  }
+  .id-stage__display {
+    display: block;
+    font-family: Georgia, 'Iowan Old Style', serif;
+    font-size: 2.15em;
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    color: #163835;
+  }
+  .id-stage__display em {
+    display: block;
+    font-style: italic;
+    font-weight: 400;
+    color: #b8563d;
+  }
+  .id-stage__lead {
+    display: grid;
+    gap: 0.42em;
+  }
+  .id-stage__lead i {
+    background: #cfc3af;
+  }
+  .id-stage__cta {
+    display: inline-block;
+    padding: 0.36em 1em;
     border-radius: 999px;
-    background: var(--mk-accent);
-    color: var(--mk-accent-ink);
-    font-size: 0.85em;
+    background: #163835;
+    color: #faf6ef;
+    font-size: 0.82em;
     font-weight: 600;
   }
 
-  .bm__hero {
-    grid-area: hero;
-    display: grid;
-    grid-template-columns: 1.2fr 1fr;
-    gap: 1.2em;
-    align-items: center;
-  }
-  .bm__h {
-    display: block;
-    margin-bottom: 0.6em;
-    font-family: var(--mk-head-font);
-    font-size: 1.75em;
-    font-weight: 700;
-    line-height: 1.1;
-    color: var(--mk-ink);
-  }
-  .bm__lines {
-    display: grid;
-    gap: 0.4em;
-  }
-  .bm__lines i:last-child {
-    width: 70%;
-  }
-  .bm__img {
+  .id-stage__visual {
     position: relative;
-    aspect-ratio: 16 / 10;
-    border-radius: 0.6em;
-    background: var(--mk-line);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .id-stage__photo {
+    width: 100%;
+    height: 100%;
+    max-height: 100%;
+    border-radius: 0.8em 0.8em 0.35em 0.8em;
     overflow: hidden;
+    border: 1px solid rgb(22 56 53 / 0.14);
+    box-shadow: 0 12px 26px rgb(22 56 53 / 0.14);
   }
-  .bm__img i {
+  .bm svg.id-stage__svg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    stroke: none;
+  }
+  .id-stage__caption {
     position: absolute;
-    border-radius: 50%;
-    height: auto;
-    background: var(--mk-soft);
-  }
-  .bm__img i:nth-child(1) {
-    width: 45%;
-    aspect-ratio: 1;
-    left: 10%;
-    top: 18%;
-  }
-  .bm__img i:nth-child(2) {
-    width: 60%;
-    aspect-ratio: 1;
-    right: -12%;
-    bottom: -25%;
-  }
-  .bm__img i:nth-child(3) {
-    width: 18%;
-    aspect-ratio: 1;
-    right: 22%;
-    top: 12%;
-  }
-
-  .bm__text {
-    grid-area: text;
-    display: none;
-  }
-
-  .bm__svc {
-    grid-area: svc;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 0.8em;
-  }
-  .bm__svc-item {
-    display: grid;
-    gap: 0.35em;
-    padding: 0.7em;
-    border: 1px solid var(--mk-line);
-    border-radius: 0.6em;
-  }
-  .bm__svc-item b {
-    font-size: 0.95em;
-    color: var(--mk-ink);
-  }
-  .bm__svc-item i:last-child {
-    width: 65%;
-  }
-  .bm__svc-shape {
-    width: 1.6em;
-    height: 1.6em;
-    border-radius: 0.4em;
-    background: var(--mk-soft);
-  }
-
-  .bm__info {
-    grid-area: info;
-    display: flex;
-    flex-wrap: wrap;
-    align-content: start;
-    gap: 0.5em;
-  }
-  .bm__contact {
-    grid-area: contact;
-    display: grid;
-    gap: 0.5em;
-    padding: 0.7em;
-    border-radius: 0.6em;
-    border: 1px solid var(--mk-line);
-  }
-  .bm__contact-title {
-    font-weight: 700;
-    font-size: 0.95em;
-    color: var(--mk-ink);
-  }
-  .bm__chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4em;
-  }
-  .bm__chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35em;
-    padding: 0.25em 0.65em;
+    left: -0.7em;
+    bottom: 0.55em;
+    padding: 0.24em 0.7em;
     border-radius: 999px;
-    border: 1px solid var(--mk-line);
-    background: var(--mk-bg);
-    font-size: 0.85em;
-    white-space: nowrap;
+    background: #fffdf9;
+    border: 1px solid #dfd4c1;
+    box-shadow: 0 4px 12px rgb(19 26 43 / 0.1);
+    color: #163835;
+    font-size: 0.72em;
+    font-weight: 600;
   }
 
-  /* Fragmentos y notas: ocultos por defecto */
-  .bm__frag,
-  .bm__note {
-    display: none;
-  }
-
-  /* ====== Estado 1 · DISPERSO ======
-     La web existe, pero la información está poco jerarquizada,
-     el contacto queda al final y hay datos repartidos fuera. */
-  .bm[data-estado='disperso'] .bm__frame {
-    inset: 11% 20% 7% 5%;
-    transform: rotate(-1.2deg);
-  }
-  .bm[data-estado='disperso'] .bm__page {
-    grid-template-columns: 1fr;
-    grid-template-areas: 'nav' 'hero' 'text' 'svc' 'info' 'contact';
-    gap: 0.7em;
-  }
-  .bm[data-estado='disperso'] .bm__name {
-    font-family: Georgia, 'Times New Roman', serif;
-    font-style: italic;
-    font-weight: 400;
-    font-size: 0.85em;
-  }
-  .bm[data-estado='disperso'] .bm__links i,
-  .bm[data-estado='disperso'] .bm__links i:nth-child(n + 4) {
-    display: block;
-    width: 2em;
-  }
-  .bm[data-estado='disperso'] .bm__navcta {
-    display: none;
-  }
-  .bm[data-estado='disperso'] .bm__hero {
-    position: relative;
-    grid-template-columns: 1fr;
-  }
-  .bm[data-estado='disperso'] .bm__img {
-    grid-row: 1;
-    grid-column: 1;
-    aspect-ratio: 16 / 5;
-  }
-  .bm[data-estado='disperso'] .bm__hero-text {
-    grid-row: 1;
-    grid-column: 1;
-    align-self: end;
-    padding: 0.5em 0.8em;
-  }
-  .bm[data-estado='disperso'] .bm__h {
-    font-size: 0.9em;
-    font-weight: 400;
-    color: #8a929e;
-  }
-  .bm[data-estado='disperso'] .bm__lines {
-    display: none;
-  }
-  .bm[data-estado='disperso'] .bm__text {
-    display: grid;
-    gap: 0.35em;
-  }
-  .bm[data-estado='disperso'] .bm__text i:nth-child(3n) {
-    width: 88%;
-  }
-  .bm[data-estado='disperso'] .bm__text i:nth-child(4n) {
-    width: 94%;
-  }
-  .bm[data-estado='disperso'] .bm__svc {
-    grid-template-columns: 1fr;
-    gap: 0.2em;
-  }
-  .bm[data-estado='disperso'] .bm__svc-item {
+  /* ======================================================================
+     4 · ELEMENTOS DE LA ESCENA 1 CONVERTIDOS EN ACCIONES CLARAS
+     ====================================================================== */
+  .cl-web {
+    flex: 1;
     display: flex;
-    gap: 0.5em;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.72em;
+    padding: 0.85em 1.15em 1em;
+    color: #163835;
+  }
+  .cl-web__nav {
+    display: flex;
     align-items: center;
-    padding: 0;
-    border: 0;
+    gap: 0.75em;
+    padding-bottom: 0.55em;
+    border-bottom: 1px solid #e5dccd;
   }
-  .bm[data-estado='disperso'] .bm__svc-item b {
-    font-weight: 400;
-    font-size: 0.8em;
+  .cl-web__brand {
+    margin-right: auto;
+    font-family: Georgia, 'Iowan Old Style', serif;
+    font-weight: 700;
+    font-size: 1.12em;
   }
-  .bm[data-estado='disperso'] .bm__svc-item i:first-of-type {
-    width: 40%;
+  .cl-web__anchors {
+    display: flex;
+    gap: 0.75em;
+    font-size: 0.76em;
+    font-weight: 600;
+    color: #4b5d5a;
   }
-  .bm[data-estado='disperso'] .bm__svc-shape,
-  .bm[data-estado='disperso'] .bm__svc-item i:last-child {
-    display: none;
-  }
-  .bm[data-estado='disperso'] .bm__contact {
-    border: 0;
-    padding: 0;
-  }
-  .bm[data-estado='disperso'] .bm__more {
-    display: grid;
-    place-items: center;
-    position: absolute;
-    left: 50%;
-    bottom: 0.6em;
-    width: 1.8em;
-    height: 1.8em;
-    margin-left: -0.9em;
-    border-radius: 50%;
-    background: #fff;
-    box-shadow: var(--shadow);
-    color: #6b7280;
-  }
-  .bm[data-estado='disperso'] .bm__frame::after {
-    content: '';
-    position: absolute;
-    inset: auto 0 0 0;
-    height: 22%;
-    background: linear-gradient(to bottom, transparent, #fff 80%);
-    pointer-events: none;
+  .cl-web__cta {
+    padding: 0.24em 0.82em;
+    border-radius: 999px;
+    background: #163835;
+    color: #faf6ef;
+    font-size: 0.78em;
+    font-weight: 700;
   }
 
-  .bm[data-estado='disperso'] .bm__frag {
-    position: absolute;
-    z-index: 3;
+  .cl-web__offer {
     display: flex;
-    gap: 0.6em;
-    align-items: flex-start;
-    width: 30%;
-    padding: 0.7em 0.8em;
-    border-radius: 0.6em;
-    background: #fff;
-    box-shadow: var(--shadow);
-    color: #4b5563;
-    font-size: 0.9em;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.9em;
+    padding: 0.85em 1em;
+    border-radius: 0.68em;
+    background: #ffffff;
+    border: 1px solid #e4dac9;
   }
-  .bm__frag b,
-  .bm__frag small {
+  .cl-web__offer-copy {
+    flex: 1;
+    min-width: 0;
+  }
+  .cl-web__kicker {
     display: block;
+    margin-bottom: 0.15em;
+    font-size: 0.68em;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #b8563d;
   }
-  .bm__frag small {
-    color: #9aa1ab;
+  .cl-web__offer-title {
+    display: block;
+    font-family: Georgia, 'Iowan Old Style', serif;
+    font-size: 1.06em;
+    color: #163835;
   }
-  .bm__frag span:last-child {
+  .cl-web__offer-lines {
+    display: grid;
+    gap: 0.3em;
+    margin-top: 0.45em;
+  }
+  .cl-web__offer-tags {
+    display: flex;
+    gap: 0.35em;
+    flex: none;
+  }
+  .cl-web__offer-tags span {
+    width: 3.1em;
+    height: 1.15em;
+    border-radius: 999px;
+    background: #f2ece0;
+    border: 1px solid #ded3c0;
+  }
+
+  .cl-web__actions {
     flex: 1;
     display: grid;
-    gap: 0.35em;
+    grid-template-columns: 0.96fr 1.08fr 1fr;
+    gap: 0.72em;
+    align-items: stretch;
   }
-  .bm__frag .bm__ico {
-    flex: none;
+  .cl-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 0.65em;
+    padding: 0.82em 0.85em;
+    border-radius: 0.7em;
+    background: #ffffff;
+    border: 1px solid #e4dac9;
+    font-size: 0.82em;
+  }
+  .cl-card__head {
+    display: flex;
+    align-items: center;
+    gap: 0.35em;
+    color: #1f4e4a;
+    font-size: 1.04em;
+  }
+  .cl-card__slots {
+    display: grid;
+    gap: 0.5em;
+  }
+  .cl-card__slot {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.3em;
+    padding-top: 0.45em;
+    border-top: 1px solid #efe8dc;
+    font-size: 0.92em;
+    color: #334155;
+  }
+  .cl-card__note {
+    margin-top: auto;
+    align-self: start;
+    padding: 0.18em 0.62em;
+    border-radius: 999px;
+    background: #eef4ef;
+    color: #1f4e4a;
+    font-size: 0.8em;
+    font-weight: 600;
+  }
+
+  .cl-card--map {
+    padding: 0.55em;
+    gap: 0.48em;
+  }
+  .cl-card__map-box {
+    position: relative;
+    flex: 1;
+    min-height: 4.5em;
+    border-radius: 0.48em;
+    overflow: hidden;
+    border: 1px solid #dfd5c4;
+  }
+  .bm svg.cl-card__map-svg {
+    width: 100%;
+    height: 100%;
+    stroke: none;
+  }
+  .cl-card__pin {
+    position: absolute;
+    left: 53%;
+    top: 44%;
+    transform: translate(-50%, -85%);
     display: grid;
     place-items: center;
     width: 1.9em;
     height: 1.9em;
     border-radius: 50%;
-    background: #eef0f3;
+    background: #e07a5f;
+    color: #ffffff;
+    box-shadow: 0 3px 8px rgb(0 0 0 / 0.22);
   }
-  .bm__frag--redes {
-    top: 5%;
-    right: 1%;
-    transform: rotate(4deg);
-  }
-  .bm__frag--mapa {
-    top: 46%;
-    right: 0;
-    transform: rotate(-3deg);
-    font-family: Georgia, serif;
-  }
-  .bm__frag--chat {
-    bottom: 2%;
-    left: 1%;
-    transform: rotate(2deg);
-    border-bottom-left-radius: 0.1em;
-  }
-
-  /* ====== Estado 2 · ORDEN (estructura en gris) ====== */
-  .bm[data-estado='orden'] .bm__page,
-  .bm[data-estado='orden'] .bm__svc-item,
-  .bm[data-estado='orden'] .bm__contact {
-    outline: 1px dashed transparent;
-  }
-  .bm[data-estado='orden'] .bm__p {
-    position: relative;
-    outline: 1px dashed #c3c9d2;
-    outline-offset: 0.3em;
-    border-radius: 0.3em;
-  }
-  .bm[data-estado='orden'] .bm__nav {
-    border-bottom-color: transparent;
-  }
-
-  /* ====== Estados 3–5 · PERSONALIDAD, CLARIDAD, MÓVIL ======
-     Paleta del negocio conceptual, deliberadamente distinta de la de M&G.
-     El nombre se compone con tipografía: no se crea un logotipo nuevo. */
-  .bm[data-estado='personalidad'],
-  .bm[data-estado='claridad'],
-  .bm[data-estado='movil'] {
-    --mk-bg: #faf6ef;
-    --mk-ink: #1f3d3a;
-    --mk-soft: #d9d0c1;
-    --mk-line: #e7dfd2;
-    --mk-accent: #1f4e4a;
-    --mk-accent-ink: #faf6ef;
-    --mk-warm: #e07a5f;
-    --mk-head-font: Georgia, 'Iowan Old Style', 'Times New Roman', serif;
-  }
-  .bm[data-estado='personalidad'] .bm__name,
-  .bm[data-estado='claridad'] .bm__name,
-  .bm[data-estado='movil'] .bm__name {
-    letter-spacing: 0.02em;
-  }
-  .bm[data-estado='personalidad'] .bm__img,
-  .bm[data-estado='claridad'] .bm__img,
-  .bm[data-estado='movil'] .bm__img {
-    background: linear-gradient(135deg, #f2c9a8, #e07a5f 55%, #1f4e4a);
-  }
-  .bm[data-estado='personalidad'] .bm__img i,
-  .bm[data-estado='claridad'] .bm__img i,
-  .bm[data-estado='movil'] .bm__img i {
-    background: rgb(250 246 239 / 0.35);
-  }
-  .bm[data-estado='personalidad'] .bm__svc-shape,
-  .bm[data-estado='claridad'] .bm__svc-shape,
-  .bm[data-estado='movil'] .bm__svc-shape {
-    background: var(--mk-warm);
-    border-radius: 50%;
-  }
-  .bm[data-estado='personalidad'] .bm__svc-item,
-  .bm[data-estado='claridad'] .bm__svc-item,
-  .bm[data-estado='movil'] .bm__svc-item {
-    background: #fff;
-  }
-  .bm[data-estado='personalidad'] .bm__contact,
-  .bm[data-estado='claridad'] .bm__contact,
-  .bm[data-estado='movil'] .bm__contact {
-    background: var(--mk-accent);
-    border-color: var(--mk-accent);
-  }
-  .bm[data-estado='personalidad'] .bm__contact-title,
-  .bm[data-estado='claridad'] .bm__contact-title,
-  .bm[data-estado='movil'] .bm__contact-title {
-    color: var(--mk-accent-ink);
-    font-family: var(--mk-head-font);
-  }
-  .bm[data-estado='personalidad'] .bm__contact .bm__chip,
-  .bm[data-estado='claridad'] .bm__contact .bm__chip,
-  .bm[data-estado='movil'] .bm__contact .bm__chip {
-    background: rgb(250 246 239 / 0.12);
-    border-color: rgb(250 246 239 / 0.35);
-    color: var(--mk-accent-ink);
-  }
-  .bm[data-estado='personalidad'] .bm__info .bm__chip,
-  .bm[data-estado='claridad'] .bm__info .bm__chip,
-  .bm[data-estado='movil'] .bm__info .bm__chip {
-    background: #fff;
-    color: var(--mk-ink);
-  }
-  .bm[data-estado='personalidad'] .bm__info .bm__ico,
-  .bm[data-estado='claridad'] .bm__info .bm__ico,
-  .bm[data-estado='movil'] .bm__info .bm__ico {
-    color: var(--mk-warm);
-  }
-
-  /* ====== Estado 4 · CLARIDAD: anotaciones ====== */
-  .bm[data-estado='claridad'] .bm__frame {
-    inset: 8% 7% 11% 7%;
-  }
-  .bm[data-estado='claridad'] .bm__hero,
-  .bm[data-estado='claridad'] .bm__contact,
-  .bm[data-estado='claridad'] .bm__info {
-    outline: 2px solid var(--c-gold);
-    outline-offset: 0.35em;
-    border-radius: 0.6em;
-  }
-  .bm__note {
-    position: absolute;
-    z-index: 4;
-    max-width: 34%;
-    padding: 0.4em 0.8em;
-    border-radius: 0.5em;
-    background: var(--c-gold);
-    color: var(--c-navy);
-    font-family: var(--font);
-    font-size: 0.95em;
-    font-weight: 600;
-    line-height: 1.25;
-    box-shadow: var(--shadow);
-  }
-  .bm[data-estado='claridad'] .bm__note--oferta,
-  .bm[data-estado='claridad'] .bm__note--info,
-  .bm[data-estado='claridad'] .bm__note--contacto {
-    display: block;
-  }
-  .bm__note--oferta {
-    top: 0;
-    right: 0;
-  }
-  .bm__note--info {
-    bottom: 0;
-    left: 2%;
-  }
-  .bm__note--contacto {
-    bottom: 0;
-    right: 0;
-  }
-
-  /* ====== Estado 5 · MÓVIL ====== */
-  .bm[data-estado='movil'] .bm__frame {
-    inset: 8% 30% 2% 30%;
-    border-radius: 1.6em;
-    border: 0.45em solid #1b2233;
-  }
-  .bm[data-estado='movil'] .bm__bar {
+  .cl-card__action-link {
+    display: flex;
+    align-items: center;
     justify-content: center;
-    padding: 0.5em;
-    background: var(--mk-bg);
-    border-bottom: 0;
+    gap: 0.35em;
+    padding: 0.36em 0.65em;
+    border-radius: 999px;
+    background: #eef4ef;
+    border: 1px solid #c9d9cc;
+    color: #163835;
+    font-weight: 700;
+    font-size: 0.92em;
   }
-  .bm[data-estado='movil'] .bm__dots {
-    display: none;
+  .cl-card__action-link svg {
+    width: 0.95em;
+    height: 0.95em;
   }
-  .bm[data-estado='movil'] .bm__url {
-    flex: none;
-    font-size: 0.75em;
-    background: #efe8dc;
+
+  .cl-card--contact {
+    background: #163835;
+    border-color: #163835;
+    color: #faf6ef;
   }
-  .bm[data-estado='movil'] .bm__page {
-    grid-template-columns: 1fr;
-    grid-template-areas: 'nav' 'hero' 'contact' 'info' 'svc';
-    gap: 0.8em;
-    padding: 0.4em 0.9em 1em;
-  }
-  .bm[data-estado='movil'] .bm__links,
-  .bm[data-estado='movil'] .bm__navcta {
-    display: none;
-  }
-  .bm[data-estado='movil'] .bm__menu {
+  .cl-card__contact-title {
     display: block;
-    color: var(--mk-ink);
+    color: #f4b860;
+    font-size: 1.04em;
   }
-  .bm[data-estado='movil'] .bm__hero {
-    grid-template-columns: 1fr;
-    gap: 0.6em;
+  .cl-card__mail {
+    display: block;
+    margin-top: 0.3em;
+    font-size: 0.82em;
+    color: rgb(250 246 239 / 0.78);
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
-  .bm[data-estado='movil'] .bm__img {
-    display: none;
-  }
-  .bm[data-estado='movil'] .bm__h {
-    font-size: 1.35em;
-  }
-  .bm[data-estado='movil'] .bm__chips {
+  .cl-card__btns {
+    margin-top: auto;
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    gap: 0.42em;
   }
-  .bm[data-estado='movil'] .bm__chip {
-    justify-content: flex-start;
+  .cl-card__btn {
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+    padding: 0.34em 0.65em;
+    border-radius: 999px;
+    font-size: 0.88em;
+    font-weight: 700;
   }
-  .bm[data-estado='movil'] .bm__svc {
-    grid-template-columns: 1fr;
-    gap: 0.5em;
+  .cl-card__btn--solid {
+    background: #f4b860;
+    color: #132826;
   }
-  .bm[data-estado='movil'] .bm__note--movil1,
-  .bm[data-estado='movil'] .bm__note--movil2 {
-    display: block;
-    max-width: 27%;
+  .cl-card__btn--ghost {
+    background: rgb(250 246 239 / 0.14);
+    border: 1px solid rgb(250 246 239 / 0.28);
+    color: #faf6ef;
   }
-  .bm__note--movil1 {
-    top: 24%;
+
+  /* ======================================================================
+     5 · WEB COMPLETA EN ESCRITORIO + PANTALLA MÓVIL PROPIA DE ACCIONES
+     ====================================================================== */
+  .s5 {
+    position: absolute;
+    inset: 0;
+  }
+
+  .s5-desk {
+    position: absolute;
     left: 0;
+    top: 1.5%;
+    bottom: 3%;
+    width: 73.5%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 0.95em;
+    background: #faf6ef;
+    box-shadow: var(--shadow-lg);
+    border: 1px solid rgb(19 26 43 / 0.16);
   }
-  .bm__note--movil2 {
+
+  .s5-chrome {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    padding: 0.36em 0.75em;
+    background: #102826;
+    border-bottom: 1px solid #1d4440;
+  }
+  .s5-dots {
+    display: flex;
+    gap: 0.26em;
+  }
+  .s5-dots b {
+    display: block;
+    width: 0.5em;
+    height: 0.5em;
+    border-radius: 50%;
+    background: #3d6b66;
+  }
+  .s5-tab {
+    padding: 0.14em 0.65em;
+    border-radius: 0.4em;
+    background: #183b38;
+    color: #eef5f3;
+    font-size: 0.68em;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .s5-url {
+    margin-left: auto;
+    padding: 0.12em 0.68em;
+    border-radius: 999px;
+    background: #13302e;
+    color: #b4d0cc;
+    font-size: 0.68em;
+  }
+
+  .s5-nav {
+    display: flex;
+    align-items: center;
+    gap: 0.75em;
+    padding: 0.46em 0.95em;
+    background: #faf6ef;
+    border-bottom: 1px solid #e5dccd;
+    color: #143330;
+  }
+  .s5-brand {
+    margin-right: auto;
+    font-family: Georgia, 'Iowan Old Style', serif;
+    font-weight: 700;
+    font-size: 1.02em;
+    letter-spacing: -0.01em;
+  }
+  .s5-links {
+    display: flex;
+    gap: 0.72em;
+    font-size: 0.7em;
+    font-weight: 600;
+    color: #465a57;
+  }
+  .s5-nav-cta {
+    padding: 0.2em 0.72em;
+    border-radius: 999px;
+    background: #163835;
+    color: #faf6ef;
+    font-size: 0.7em;
+    font-weight: 700;
+  }
+
+  /* Arranque editorial a dos columnas con imagen protagonista a sangre */
+  .s5-hero {
+    flex: 1.08;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 1.08fr 0.92fr;
+    background: #faf6ef;
+    border-bottom: 1px solid #e3d9c7;
+  }
+  .s5-hero__copy {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.36em;
+    padding: 0.75em 0.9em 0.8em 1em;
+    color: #143330;
+  }
+  .s5-kicker {
+    font-size: 0.6em;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #b8563d;
+  }
+  .s5-headline {
+    display: block;
+    font-family: Georgia, 'Iowan Old Style', serif;
+    font-size: 1.42em;
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    color: #122d2a;
+  }
+  .s5-headline em {
+    display: block;
+    font-style: italic;
+    font-weight: 400;
+    color: #b8563d;
+  }
+  .s5-lead {
+    margin: 0;
+    font-size: 0.66em;
+    line-height: 1.32;
+    color: #425653;
+  }
+  .s5-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.42em;
+    margin-top: 0.18em;
+  }
+  .s5-btn-primary {
+    padding: 0.28em 0.82em;
+    border-radius: 999px;
+    background: #163835;
+    color: #faf6ef;
+    font-size: 0.7em;
+    font-weight: 700;
+  }
+  .s5-btn-ghost {
+    padding: 0.26em 0.72em;
+    border-radius: 999px;
+    background: #efe7d8;
+    border: 1px solid #d8ccb8;
+    color: #163835;
+    font-size: 0.68em;
+    font-weight: 700;
+  }
+
+  .s5-hero__media {
+    position: relative;
+    min-height: 0;
+    overflow: hidden;
+    border-left: 1px solid rgb(20 53 50 / 0.1);
+  }
+  .bm svg.s5-media-svg {
+    width: 100%;
+    height: 100%;
+    stroke: none;
+  }
+
+  /* Continuación inferior: servicios, horario + contacto y plano «Cómo llegar» */
+  .s5-sections {
+    flex: 0.96;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 1.02fr 1.04fr 0.94fr;
+    gap: 0.5em;
+    padding: 0.58em 0.85em 0.62em;
+    background: #f1eadc;
+  }
+  .s5-sec {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 0.3em;
+    padding: 0.52em 0.62em;
+    border-radius: 0.58em;
+    background: #ffffff;
+    border: 1px solid #e1d6c3;
+    min-width: 0;
+  }
+  .s5-sec__kicker {
+    display: block;
+    font-size: 0.6em;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: #9c4a38;
+  }
+  .s5-service-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.28em;
+    color: #1a3835;
+  }
+  .s5-service-list li {
+    display: grid;
+    gap: 0.06em;
+    padding-top: 0.24em;
+    border-top: 1px solid #efe8dc;
+    line-height: 1.15;
+  }
+  .s5-service-list b {
+    font-size: 0.63em;
+    font-weight: 700;
+  }
+  .s5-service-list span {
+    font-size: 0.56em;
+    color: #5b6d6a;
+  }
+
+  .s5-sec--hours {
+    background: #163835;
+    border-color: #163835;
+    color: #faf6ef;
+    gap: 0.3em;
+  }
+  .s5-sec__head {
+    display: flex;
+    align-items: center;
+    gap: 0.3em;
+    font-size: 0.72em;
+    color: #f4b860;
+  }
+  .s5-sec__head svg {
+    width: 0.98em;
+    height: 0.98em;
+  }
+  .s5-slot {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.25em;
+    padding-top: 0.26em;
+    border-top: 1px solid rgb(250 246 239 / 0.14);
+    font-size: 0.63em;
+  }
+  .s5-contact-inline {
+    display: grid;
+    gap: 0.12em;
+    margin-top: auto;
+    padding-top: 0.28em;
+    border-top: 1px solid rgb(250 246 239 / 0.2);
+    font-size: 0.59em;
+    color: #f4b860;
+    font-weight: 600;
+  }
+  .s5-contact-inline span:last-child {
+    color: #dbe8e5;
+    font-weight: 500;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .s5-sec--map {
+    padding: 0.38em;
+    gap: 0.34em;
+  }
+  .s5-map-frame {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    border-radius: 0.42em;
+    overflow: hidden;
+    border: 1px solid #dfd5c4;
+  }
+  .bm svg.s5-map-svg {
+    width: 100%;
+    height: 100%;
+    stroke: none;
+  }
+  .s5-map-pin {
+    position: absolute;
+    left: 53%;
     top: 46%;
+    transform: translate(-50%, -85%);
+    display: grid;
+    place-items: center;
+    width: 1.45em;
+    height: 1.45em;
+    border-radius: 50%;
+    background: #e07a5f;
+    color: #ffffff;
+    box-shadow: 0 2px 6px rgb(0 0 0 / 0.22);
+  }
+  .s5-map-pin svg {
+    width: 0.88em;
+    height: 0.88em;
+  }
+  .s5-map-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.28em;
+    padding: 0.24em 0.45em;
+    border-radius: 999px;
+    background: #e9f1ea;
+    border: 1px solid #c8d8ca;
+    color: #163835;
+    font-size: 0.64em;
+    font-weight: 700;
+  }
+  .s5-map-btn svg {
+    width: 0.88em;
+    height: 0.88em;
+  }
+
+  /* Móvil: composición vertical propia con acciones grandes para el pulgar */
+  .s5-phone {
+    position: absolute;
     right: 0;
+    bottom: 1%;
+    width: 29.2%;
+    height: 88%;
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 1.35em;
+    border: 0.34em solid #161d2e;
+    background: #faf6ef;
+    box-shadow: -8px 18px 40px rgb(19 26 43 / 0.28);
+  }
+  .s5-phone__notch {
+    display: grid;
+    place-items: center;
+    padding-block: 0.26em 0.14em;
+    background: #faf6ef;
+  }
+  .s5-phone__notch span {
+    width: 28%;
+    height: 0.22em;
+    border-radius: 999px;
+    background: #161d2e;
+  }
+  .s5-phone__body {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.34em;
+    padding: 0.28em 0.56em 0.56em;
+    color: #163835;
+  }
+  .s5-phone__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 0.28em;
+    border-bottom: 1px solid #e4dac8;
+    font-family: Georgia, 'Iowan Old Style', serif;
+    font-size: 0.8em;
+  }
+  .s5-phone__label {
+    font-size: 0.56em;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: #9c4a38;
+  }
+
+  /* Acción grande 1: Llamar */
+  .s5-phone__call {
+    display: flex;
+    align-items: center;
+    gap: 0.45em;
+    padding: 0.45em 0.55em;
+    border-radius: 0.68em;
+    background: #163835;
+    color: #faf6ef;
+  }
+  .s5-phone__call-ico {
+    display: grid;
+    place-items: center;
+    width: 1.65em;
+    height: 1.65em;
+    border-radius: 50%;
+    background: #f4b860;
+    color: #132826;
+    flex: none;
+  }
+  .s5-phone__call-ico svg {
+    width: 0.92em;
+    height: 0.92em;
+  }
+  .s5-phone__call-copy {
+    display: grid;
+    line-height: 1.15;
+  }
+  .s5-phone__call-copy b {
+    font-size: 0.72em;
+  }
+  .s5-phone__call-copy span {
+    font-size: 0.64em;
+    color: #f4b860;
+    font-weight: 600;
+  }
+
+  /* Acción grande 2: Cómo llegar con el plano ilustrado */
+  .s5-phone__map-card {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.28em;
+    padding: 0.34em;
+    border-radius: 0.68em;
+    background: #ffffff;
+    border: 1px solid #e1d6c3;
+  }
+  .s5-phone__map-art {
+    position: relative;
+    flex: 1;
+    min-height: 2.8em;
+    border-radius: 0.45em;
+    overflow: hidden;
+    border: 1px solid #dfd5c4;
+  }
+  .s5-phone__pin {
+    position: absolute;
+    left: 53%;
+    top: 48%;
+    transform: translate(-50%, -85%);
+    display: grid;
+    place-items: center;
+    width: 1.45em;
+    height: 1.45em;
+    border-radius: 50%;
+    background: #e07a5f;
+    color: #ffffff;
+  }
+  .s5-phone__pin svg {
+    width: 0.85em;
+    height: 0.85em;
+  }
+  .s5-phone__route {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3em;
+    padding: 0.28em 0.4em;
+    border-radius: 999px;
+    background: #e8f0e9;
+    border: 1px solid #c7d7c9;
+    color: #163835;
+    font-size: 0.66em;
+    font-weight: 700;
+  }
+  .s5-phone__route svg {
+    width: 0.88em;
+    height: 0.88em;
+  }
+
+  /* Acción grande 3: Consultar horario */
+  .s5-phone__hours {
+    display: grid;
+    gap: 0.2em;
+    padding: 0.42em 0.52em;
+    border-radius: 0.65em;
+    background: #ffffff;
+    border: 1px solid #e1d6c3;
+  }
+  .s5-phone__hours-head {
+    display: flex;
+    align-items: center;
+    gap: 0.28em;
+    font-size: 0.68em;
+    color: #1f4e4a;
+  }
+  .s5-phone__hours-head svg {
+    width: 0.92em;
+    height: 0.92em;
+  }
+  .s5-phone__slot {
+    display: flex;
+    justify-content: space-between;
+    padding-top: 0.18em;
+    border-top: 1px solid #efe8dc;
+    font-size: 0.6em;
+    color: #334155;
+  }
+
+  /* Contacto directo inferior */
+  .s5-phone__mail {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.28em;
+    padding: 0.34em 0.45em;
+    border-radius: 999px;
+    background: #f4b860;
+    color: #132826;
+    font-size: 0.58em;
+    font-weight: 700;
+  }
+  .s5-phone__mail svg {
+    width: 0.92em;
+    height: 0.92em;
+    flex: none;
+  }
+  .s5-phone__mail span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 </style>

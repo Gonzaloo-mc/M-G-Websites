@@ -1,0 +1,722 @@
+---
+/**
+ * Navegación central de Inicio: «De una estructura de diseño a una web».
+ *
+ * - Módulo rectangular horizontal con esquinas redondeadas, logo original centrado
+ *   (no interactivo) y control «Explorar» / «Cerrar» dentro del módulo.
+ * - Estado inicial cerrado (`hidden`): sin tarjetas, sin líneas y sin reservar hueco
+ *   vacío arriba. Se abre únicamente al activar «Explorar» con clic, toque o teclado.
+ * - Distribución abierta: «Servicios» a la izquierda (#que-hacemos), «Cómo trabajamos»
+ *   arriba (/como-trabajamos/) y «Sobre nosotros» a la derecha (#sobre-nosotros);
+ *   apilados debajo en móvil.
+ * - «Quiero mi web»: enlace independiente a /contacto/ en el eje central, siempre visible.
+ */
+import { Image } from 'astro:assets';
+import logoCompleto from '../assets/brand/logo-completo-oscuro.png';
+import { cta } from '../data/site';
+
+interface Destino {
+  pos: 'left' | 'top' | 'right';
+  label: string;
+  meta: string;
+  href: string;
+  thumb: 'servicios' | 'metodo' | 'estudio';
+}
+
+const destinos: Destino[] = [
+  {
+    pos: 'left',
+    label: 'Servicios',
+    meta: 'Qué hacemos',
+    href: '#que-hacemos',
+    thumb: 'servicios',
+  },
+  {
+    pos: 'top',
+    label: 'Cómo trabajamos',
+    meta: 'Presupuesto y proceso',
+    href: '/como-trabajamos/',
+    thumb: 'metodo',
+  },
+  {
+    pos: 'right',
+    label: 'Sobre nosotros',
+    meta: 'El estudio M&G',
+    href: '#sobre-nosotros',
+    thumb: 'estudio',
+  },
+];
+---
+
+<header class="home-hub" data-home-hub>
+  <div class="container">
+    <div class="hub__canvas">
+      <!-- Marcas sutiles de mesa de diseño / composición -->
+      <span class="hub__crop hub__crop--tl" aria-hidden="true"></span>
+      <span class="hub__crop hub__crop--tr" aria-hidden="true"></span>
+      <span class="hub__crop hub__crop--bl" aria-hidden="true"></span>
+      <span class="hub__crop hub__crop--br" aria-hidden="true"></span>
+      <span class="hub__axis hub__axis--x" aria-hidden="true"></span>
+      <span class="hub__axis hub__axis--y" aria-hidden="true"></span>
+
+      <nav class="hub__stage" aria-label="Navegación principal de Inicio">
+        <!-- Módulo rectangular horizontal: logo estático + botón exclusivo «Explorar» -->
+        <div class="hub__module">
+          <span class="hub__contour" aria-hidden="true">
+            <span class="hub__anchor hub__anchor--left"></span>
+            <span class="hub__anchor hub__anchor--top"></span>
+            <span class="hub__anchor hub__anchor--right"></span>
+          </span>
+
+          <Image
+            src={logoCompleto}
+            alt="M&G Websites"
+            width={260}
+            densities={[1, 2]}
+            loading="eager"
+            fetchpriority="high"
+            class="hub__logo"
+          />
+
+          <button
+            type="button"
+            class="hub__trigger"
+            aria-expanded="false"
+            aria-controls="hub-destinos"
+          >
+            <span class="hub__cue-cross" aria-hidden="true"></span>
+            <span class="hub__cue-label" data-label-closed="Explorar" data-label-open="Cerrar">
+              Explorar
+            </span>
+          </button>
+        </div>
+
+        <!-- Destinos ocultos en estado inicial: sin tarjetas, sin líneas y sin hueco reservado -->
+        <div id="hub-destinos" class="hub__branches" hidden>
+          {
+            destinos.map((d) => (
+              <div class:list={['hub__branch', `hub__branch--${d.pos}`]}>
+                <span class="hub__guide" aria-hidden="true" />
+                <a class="hub__card" href={d.href}>
+                  <span class:list={['hub__thumb', `hub__thumb--${d.thumb}`]} aria-hidden="true">
+                    {d.thumb === 'servicios' && (
+                      <>
+                        <i class="t-bar" />
+                        <span class="t-cols">
+                          <i />
+                          <i />
+                          <i />
+                        </span>
+                      </>
+                    )}
+                    {d.thumb === 'metodo' && (
+                      <>
+                        <span class="t-split">
+                          <i />
+                          <i />
+                        </span>
+                        <span class="t-steps">
+                          <i />
+                          <i />
+                        </span>
+                      </>
+                    )}
+                    {d.thumb === 'estudio' && (
+                      <>
+                        <i class="t-bar" />
+                        <span class="t-studio">
+                          <b />
+                          <span>
+                            <i />
+                            <i />
+                          </span>
+                        </span>
+                      </>
+                    )}
+                  </span>
+
+                  <span class="hub__card-copy">
+                    <span class="hub__card-title">{d.label}</span>
+                    <span class="hub__card-meta">{d.meta}</span>
+                  </span>
+
+                  <span class="hub__card-dir" aria-hidden="true">
+                    {d.href.startsWith('#') ? '↓' : '→'}
+                  </span>
+                </a>
+              </div>
+            ))
+          }
+        </div>
+
+        <!-- Acción principal independiente en el eje central, visible cerrado y abierto -->
+        <div class="hub__cta-wrap">
+          <span class="hub__cta-stem" aria-hidden="true"></span>
+          <a class="btn btn--primary hub__cta" href={cta.href}>Quiero mi web</a>
+        </div>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<script>
+  const hub = document.querySelector<HTMLElement>('[data-home-hub]');
+  const trigger = hub?.querySelector<HTMLButtonElement>('.hub__trigger');
+  const panel = hub?.querySelector<HTMLElement>('#hub-destinos');
+  const label = hub?.querySelector<HTMLElement>('.hub__cue-label');
+
+  if (hub && trigger && panel) {
+    const setOpen = (open: boolean) => {
+      trigger.setAttribute('aria-expanded', String(open));
+      hub.classList.toggle('is-open', open);
+      panel.hidden = !open;
+      if (label) {
+        label.textContent = open
+          ? label.dataset.labelOpen || 'Cerrar'
+          : label.dataset.labelClosed || 'Explorar';
+      }
+    };
+
+    // Solo «Explorar» abre/cierra con clic, toque o teclado (Enter / Espacio)
+    trigger.addEventListener('click', () => {
+      const next = trigger.getAttribute('aria-expanded') !== 'true';
+      setOpen(next);
+    });
+
+    // Cerrar con Escape y devolver foco a «Explorar»
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && hub.classList.contains('is-open')) {
+        setOpen(false);
+        trigger.focus();
+      }
+    });
+
+    // Al pulsar un ancla interna de Inicio, cerrar la navegación
+    panel.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((link) => {
+      link.addEventListener('click', () => {
+        setOpen(false);
+      });
+    });
+  }
+</script>
+
+<style>
+  .home-hub {
+    padding-top: var(--space-3);
+    padding-bottom: var(--space-1);
+  }
+
+  /* Lienzo compacto: menos relleno vertical y sin hueco superior reservado */
+  .hub__canvas {
+    position: relative;
+    padding: 0.9rem clamp(0.9rem, 2vw, 1.75rem) 0.95rem;
+    border: 1px solid rgb(19 26 43 / 0.08);
+    border-radius: var(--radius-lg);
+    background:
+      linear-gradient(180deg, rgb(255 255 255 / 0.52), rgb(246 241 231 / 0.25)),
+      var(--bg);
+  }
+
+  .hub__crop {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border-color: var(--c-navy-3);
+    opacity: 0.32;
+    pointer-events: none;
+  }
+  .hub__crop--tl {
+    top: 8px;
+    left: 8px;
+    border-top: 1.5px solid;
+    border-left: 1.5px solid;
+  }
+  .hub__crop--tr {
+    top: 8px;
+    right: 8px;
+    border-top: 1.5px solid;
+    border-right: 1.5px solid;
+  }
+  .hub__crop--bl {
+    bottom: 8px;
+    left: 8px;
+    border-bottom: 1.5px solid;
+    border-left: 1.5px solid;
+  }
+  .hub__crop--br {
+    bottom: 8px;
+    right: 8px;
+    border-bottom: 1.5px solid;
+    border-right: 1.5px solid;
+  }
+
+  .hub__axis {
+    position: absolute;
+    pointer-events: none;
+  }
+  .hub__axis--x {
+    left: 1.25rem;
+    right: 1.25rem;
+    top: 44%;
+    border-top: 1px dashed rgb(19 26 43 / 0.08);
+  }
+  .hub__axis--y {
+    top: 0.85rem;
+    bottom: 0.85rem;
+    left: 50%;
+    border-left: 1px dashed rgb(19 26 43 / 0.08);
+  }
+
+  /* ====== Escenario ortogonal (escritorio) ====== */
+  .hub__stage {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    grid-template-areas:
+      'top top top'
+      'left core right'
+      '. cta .';
+    justify-items: center;
+    align-items: center;
+  }
+
+  /* ====== Módulo rectangular horizontal con esquinas redondeadas ====== */
+  .hub__module {
+    grid-area: core;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    width: 296px;
+    height: 151.98px;
+    padding: 0.52rem 1rem 0.75rem;
+    border-radius: 20px;
+    background: var(--bg-alt);
+    box-shadow: var(--shadow);
+  }
+
+  /* Contorno fino rectangular con guía interior y 3 puntos de anclaje ortogonales */
+  .hub__contour {
+    position: absolute;
+    inset: 0;
+    border-radius: 20px;
+    border: 1.25px solid var(--c-navy);
+    pointer-events: none;
+  }
+  .hub__contour::after {
+    content: '';
+    position: absolute;
+    inset: 6px;
+    border-radius: 14px;
+    border: 1px dashed var(--border);
+  }
+
+  /* Puntos de anclaje adaptados al contorno rectangular (ocultos o discretos hasta abrir, o sutiles en el marco) */
+  .hub__anchor {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    background: var(--bg-alt);
+    border: 1.5px solid var(--c-navy);
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease;
+  }
+  .hub__anchor--left {
+    left: -4.5px;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+  .hub__anchor--top {
+    top: -4.5px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .hub__anchor--right {
+    right: -4.5px;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+  .is-open .hub__anchor {
+    background: var(--c-gold);
+    border-color: var(--c-navy);
+  }
+
+  /* Logo original centrado: tamaño gobernado desde un único punto (--hub-logo-w en tokens.css) */
+  .hub__logo {
+    width: var(--hub-logo-w);
+    max-width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  /* Único control que abre y cierra la navegación */
+  .hub__trigger {
+    position: relative;
+    z-index: 1;
+    margin-top: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.42rem;
+    min-height: 32px;
+    padding: 0.28rem 0.85rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font: inherit;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    line-height: 1.2;
+    cursor: pointer;
+    transition:
+      background-color 0.18s ease,
+      color 0.18s ease,
+      border-color 0.18s ease;
+  }
+  .hub__trigger:hover {
+    border-color: var(--c-navy);
+    background: var(--c-cream-2);
+  }
+  .hub__trigger:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+  }
+  .is-open .hub__trigger {
+    background: var(--c-navy);
+    border-color: var(--c-navy);
+    color: var(--c-cream);
+  }
+
+  .hub__cue-cross {
+    position: relative;
+    width: 9px;
+    height: 9px;
+    transition: transform 0.2s ease;
+  }
+  .hub__cue-cross::before,
+  .hub__cue-cross::after {
+    content: '';
+    position: absolute;
+    background: currentColor;
+    border-radius: 1px;
+  }
+  .hub__cue-cross::before {
+    left: 3.75px;
+    top: 0;
+    width: 1.5px;
+    height: 9px;
+  }
+  .hub__cue-cross::after {
+    top: 3.75px;
+    left: 0;
+    width: 9px;
+    height: 1.5px;
+  }
+  .is-open .hub__cue-cross {
+    transform: rotate(45deg);
+  }
+
+  /* ====== Acción principal «Quiero mi web» justo debajo en el mismo eje central ====== */
+  .hub__cta-wrap {
+    grid-area: cta;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .hub__cta-stem {
+    width: 1.5px;
+    height: 12px;
+    background: var(--border);
+  }
+  .hub__cta {
+    min-height: 44px;
+    padding: 0.58em 1.5em;
+    box-shadow: 0 4px 14px rgb(242 156 13 / 0.22);
+  }
+
+  /* ====== Destinos y conexiones cortas ====== */
+  .hub__branches {
+    display: contents;
+  }
+  .hub__branches[hidden] {
+    display: none !important;
+  }
+
+  .hub__branch {
+    display: flex;
+    align-items: center;
+  }
+  .hub__branch--left {
+    grid-area: left;
+    justify-self: end;
+    flex-direction: row-reverse;
+  }
+  .hub__branch--top {
+    grid-area: top;
+    justify-self: center;
+    flex-direction: column-reverse;
+  }
+  .hub__branch--right {
+    grid-area: right;
+    justify-self: start;
+    flex-direction: row;
+  }
+
+  .hub__guide {
+    position: relative;
+    flex: none;
+    background: var(--c-navy);
+  }
+  .hub__branch--left .hub__guide,
+  .hub__branch--right .hub__guide {
+    width: 32px;
+    height: 1.25px;
+  }
+  .hub__branch--top .hub__guide {
+    width: 1.25px;
+    height: 24px;
+  }
+  .hub__guide::after {
+    content: '';
+    position: absolute;
+    width: 5px;
+    height: 5px;
+    border-radius: 1px;
+    background: var(--c-navy);
+  }
+  .hub__branch--left .hub__guide::after {
+    left: 0;
+    top: 50%;
+    transform: translate(-50%, -50%);
+  }
+  .hub__branch--right .hub__guide::after {
+    right: 0;
+    top: 50%;
+    transform: translate(50%, -50%);
+  }
+  .hub__branch--top .hub__guide::after {
+    top: 0;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  .hub__card {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 0.7rem;
+    width: 238px;
+    padding: 0.6rem 0.8rem;
+    border: 1px solid var(--c-navy-3);
+    border-radius: var(--radius);
+    background: var(--bg-alt);
+    text-decoration: none;
+    box-shadow: var(--shadow);
+    transition:
+      border-color 0.18s ease,
+      transform 0.18s ease,
+      box-shadow 0.18s ease;
+  }
+  .hub__branch--top .hub__card {
+    width: 256px;
+  }
+  .hub__card:hover {
+    border-color: var(--c-gold);
+    box-shadow: var(--shadow-lg);
+    transform: translateY(-1px);
+  }
+
+  .hub__card-copy {
+    display: grid;
+    gap: 0.08rem;
+    min-width: 0;
+  }
+  .hub__card-title {
+    font-weight: 600;
+    font-size: var(--fs-sm);
+    line-height: 1.2;
+    color: var(--c-navy);
+  }
+  .hub__card-meta {
+    font-size: 0.76rem;
+    color: var(--text-soft);
+    line-height: 1.25;
+  }
+  .hub__card-dir {
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--c-blue);
+  }
+
+  /* Miniaturas de interfaz */
+  .hub__thumb {
+    width: 46px;
+    height: 34px;
+    padding: 4px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    display: grid;
+    gap: 3px;
+    align-content: center;
+  }
+  .hub__thumb i,
+  .hub__thumb b {
+    display: block;
+    border-radius: 2px;
+  }
+  .hub__thumb .t-bar {
+    width: 65%;
+    height: 4px;
+    background: var(--c-navy);
+  }
+  .hub__thumb .t-cols {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 3px;
+    height: 17px;
+  }
+  .hub__thumb .t-cols i {
+    background: var(--bg-alt);
+    border: 1px solid #c7bca8;
+    border-top: 2.5px solid var(--c-gold);
+  }
+  .hub__thumb .t-split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3px;
+    height: 11px;
+  }
+  .hub__thumb .t-split i:first-child {
+    background: var(--bg-alt);
+    border: 1px solid #c7bca8;
+  }
+  .hub__thumb .t-split i:last-child {
+    background: var(--c-navy);
+  }
+  .hub__thumb .t-steps {
+    display: grid;
+    gap: 2.5px;
+  }
+  .hub__thumb .t-steps i {
+    height: 4px;
+    background: #d5cab6;
+    border-left: 4px solid var(--c-gold);
+  }
+  .hub__thumb .t-studio {
+    display: grid;
+    grid-template-columns: 11px 1fr;
+    gap: 4px;
+    align-items: center;
+    padding: 3px;
+    border-radius: 3px;
+    background: var(--bg-alt);
+    border: 1px solid #c7bca8;
+  }
+  .hub__thumb .t-studio b {
+    height: 11px;
+    background: var(--c-blue);
+  }
+  .hub__thumb .t-studio span {
+    display: grid;
+    gap: 3px;
+  }
+  .hub__thumb .t-studio i {
+    height: 3px;
+    background: #bfb4a0;
+  }
+  .hub__thumb .t-studio i:last-child {
+    width: 72%;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .is-open .hub__branch {
+      animation: hub-reveal 0.18s ease-out both;
+    }
+  }
+  @keyframes hub-reveal {
+    from {
+      opacity: 0;
+      transform: scale(0.97);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  /* ====== Móvil y tableta (< 920px): módulo centrado + despliegue apilado debajo ====== */
+  @media (max-width: 919px) {
+    .hub__axis--x {
+      top: 76px;
+    }
+    .hub__stage {
+      grid-template-columns: 1fr;
+      grid-template-areas:
+        'core'
+        'cta'
+        'branches';
+    }
+    .hub__module {
+      width: min(100%, 268px);
+      height: 141.73px;
+      padding: 0.48rem 0.9rem 0.68rem;
+    }
+    .hub__trigger {
+      min-height: 36px;
+      padding: 0.32rem 0.95rem;
+    }
+
+    .hub__branches {
+      grid-area: branches;
+      display: grid;
+      gap: var(--space-2);
+      width: min(100%, 360px);
+      margin-top: var(--space-3);
+      padding-top: var(--space-3);
+      border-top: 1px dashed var(--border);
+      position: relative;
+    }
+    .hub__branches::before {
+      content: '';
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      width: 1.25px;
+      height: 12px;
+      background: var(--c-navy);
+      transform: translateX(-50%);
+    }
+
+    .hub__branch,
+    .hub__branch--left,
+    .hub__branch--top,
+    .hub__branch--right {
+      grid-area: auto;
+      justify-self: stretch;
+      flex-direction: row;
+    }
+    .hub__guide {
+      display: none;
+    }
+    .hub__card,
+    .hub__branch--top .hub__card {
+      width: 100%;
+      min-height: 56px;
+      padding: 0.65rem 0.9rem;
+    }
+    .hub__card-title {
+      font-size: var(--fs-base);
+    }
+    .hub__card-meta {
+      font-size: var(--fs-xs);
+    }
+  }
+</style>

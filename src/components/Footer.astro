@@ -1,7 +1,6 @@
 ---
 import { Image } from 'astro:assets';
 import logoClaro from '../assets/brand/logo-rectangular-claro.png';
-import Pendiente from './Pendiente.astro';
 import { nav, cta, site } from '../data/site';
 const { email } = site.contacto;
 ---
@@ -10,9 +9,7 @@ const { email } = site.contacto;
   <div class="container site-footer__grid">
     <div class="site-footer__brand">
       <Image src={logoClaro} alt="M&G Websites" width={190} densities={[1, 2]} />
-      <p>
-        Diseño web para negocios de cualquier sector. Empezamos en {site.ciudad}.
-      </p>
+      <p>Diseño y desarrollo web a medida para negocios de cualquier sector.</p>
     </div>
 
     <nav aria-label="Pie de página">
@@ -26,10 +23,13 @@ const { email } = site.contacto;
 
     <div>
       <h2 class="site-footer__title">Contacto</h2>
-      <p class="site-footer__contact">
-        {email ? <a href={`mailto:${email}`}>{email}</a> : <Pendiente id="email" />}
-      </p>
-      <p class="site-footer__small">{site.ciudad}</p>
+      {
+        email && (
+          <p class="site-footer__contact">
+            <a href={`mailto:${email}`}>{email}</a>
+          </p>
+        )
+      }
     </div>
 
     <div>
@@ -38,11 +38,10 @@ const { email } = site.contacto;
         <li><a href="/aviso-legal/">Aviso legal</a></li>
         <li><a href="/privacidad/">Privacidad</a></li>
       </ul>
-      <p class="site-footer__small">Esta web no usa cookies.</p>
     </div>
   </div>
   <div class="container site-footer__bottom">
-    <p>© {new Date().getFullYear()} M&G Websites · Gonzalo y Mauro</p>
+    <p>© {new Date().getFullYear()} {site.nombre}</p>
   </div>
 </footer>
 
@@ -87,9 +86,8 @@ const { email } = site.contacto;
     text-decoration: underline;
     text-decoration-color: var(--c-gold);
   }
-  .site-footer__small {
-    margin-top: var(--space-3);
-    font-size: var(--fs-xs);
+  .site-footer__contact {
+    word-break: break-word;
   }
   .site-footer__bottom {
     margin-top: var(--space-7);

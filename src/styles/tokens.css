@@ -54,4 +54,11 @@
 
   --container: 1180px;
   --header-h: 72px;
+  --hub-logo-w: 234px;
+}
+
+@media (max-width: 919px) {
+  :root {
+    --hub-logo-w: 206px;
+  }
 }
