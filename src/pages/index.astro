@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import HomeHub from '../components/HomeHub.astro';
 import StoryScene from '../components/story/StoryScene.astro';
+import StoryMorph from '../components/story/StoryMorph.astro';
 import Pendiente from '../components/Pendiente.astro';
 import CtaFinal from '../components/CtaFinal.astro';
 import { escenas } from '../data/historia';
@@ -45,11 +46,15 @@ const total = escenas.length;
     <div class="container">
       <p class="story__demo-note">Ejemplo conceptual · una solución posible</p>
 
-      {
-        escenas.map((escena, i) => (
-          <StoryScene escena={escena} numero={i + 1} total={total} invertida={i % 2 === 1} />
-        ))
-      }
+      <!-- Recorrido 1→5: continuo con el scroll si hay soporte; si no o con menos movimiento, 5 viñetas estáticas -->
+      <StoryMorph escenas={escenas} />
+      <div class="morph-fallback">
+        {
+          escenas.map((escena, i) => (
+            <StoryScene escena={escena} numero={i + 1} total={total} invertida={i % 2 === 1} />
+          ))
+        }
+      </div>
 
       <div class="story__closing">
         <div class="story__closing-copy">
@@ -266,7 +271,7 @@ const total = escenas.length;
     height: 1px;
     background: var(--border);
   }
-  .story :global(.scene:first-of-type) {
+  .story :global(.morph-fallback > .scene:first-child) {
     padding-top: var(--space-4);
   }
 
