@@ -1,7 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
-import Pendiente from '../components/Pendiente.astro';
 import Faq from '../components/Faq.astro';
 import EmailPicker from '../components/EmailPicker.astro';
 import { faq } from '../data/contenido';
@@ -11,53 +10,209 @@ const { email } = site.contacto;
 const preguntasClave = faq.filter((p) =>
   [
     '¿Cuánto cuesta una web?',
+    '¿Qué ocurre después de solicitar un presupuesto?',
     '¿El dominio y el alojamiento son míos?',
     '¿Tengo que contratar mantenimiento con vosotros?',
   ].includes(p.pregunta),
 );
+
+const tiposProyecto = [
+  { value: 'web-nueva', label: 'Web nueva' },
+  { value: 'rediseno', label: 'Rediseño' },
+  { value: 'una-pagina', label: 'Web de una sola página' },
+  { value: 'otro', label: 'Otro' },
+];
 ---
 
 <Base
   title="Pide presupuesto"
-  description="Cuéntanos qué hace tu negocio y te preparamos un presupuesto personalizado, sin compromiso."
+  description="Cuéntanos qué hace tu negocio y solicita un presupuesto personalizado para tu página web, sin compromiso."
 >
   <div class="contact-page">
     <PageHero
       eyebrow="Contacto"
       title="Pide presupuesto"
-      lead="Cuéntanos qué hace tu negocio y qué necesitas. Estudiamos tu proyecto y te enviamos un presupuesto personalizado, sin compromiso."
+      lead="Cuéntanos qué hace tu negocio y qué necesitas. Estudiamos tu proyecto y te enviamos una propuesta personalizada por correo electrónico, sin compromiso."
     />
 
-    <section class="section contact-section" aria-labelledby="como-contactar">
-      <div class="container">
-        <div class="contact__main">
-          <h2 id="como-contactar">Escríbenos</h2>
-
-          <div class="channel">
-            <h3>Correo electrónico</h3>
-            {
-              email && (
-                <>
-                  <p>Es nuestro canal directo para recibir consultas y solicitudes de presupuesto.</p>
-                  <div class="channel__mail">
-                    <EmailPicker variant="contact" />
-                  </div>
-                </>
-              )
-            }
+    <section class="section contact-section" aria-labelledby="solicitud-titulo">
+      <div class="container contact-layout">
+        <!-- Columna principal: Formulario de presupuesto -->
+        <div class="quote-card">
+          <div class="quote-card__head">
+            <span class="eyebrow">Formulario de solicitud</span>
+            <h2 id="solicitud-titulo">Cuéntanos tu proyecto</h2>
+            <p>
+              Todos los campos son obligatorios para poder estudiar tu caso y responderte con criterio.
+            </p>
           </div>
 
-          <div class="channel channel--pendiente">
-            <h3>Formulario de presupuesto</h3>
-            <p>Un formulario breve para contarnos tu proyecto desde la propia página.</p>
-            <Pendiente id="formulario" />
-          </div>
+          <form class="quote-form" data-quote-form novalidate>
+            <!-- Campo señuelo anti-spam oculto a personas y lectores de pantalla -->
+            <div class="quote-form__hp" aria-hidden="true">
+              <label for="f-sitio-hp">No rellenar este campo</label>
+              <input
+                id="f-sitio-hp"
+                type="text"
+                name="sitio_actual_hp"
+                tabindex="-1"
+                autocomplete="off"
+              />
+            </div>
 
-          <div class="channel channel--pendiente">
-            <h3>WhatsApp</h3>
-            <Pendiente id="whatsapp" />
+            <div class="quote-form__row">
+              <div class="field" data-field="nombre">
+                <label for="f-nombre">Nombre</label>
+                <input
+                  id="f-nombre"
+                  name="nombre"
+                  type="text"
+                  autocomplete="name"
+                  maxlength="120"
+                  placeholder="Tu nombre"
+                  required
+                  aria-describedby="err-nombre"
+                />
+                <p class="field__error" id="err-nombre" data-error="nombre" hidden></p>
+              </div>
+
+              <div class="field" data-field="negocio">
+                <label for="f-negocio">Nombre del negocio</label>
+                <input
+                  id="f-negocio"
+                  name="negocio"
+                  type="text"
+                  autocomplete="organization"
+                  maxlength="160"
+                  placeholder="Nombre comercial o actividad"
+                  required
+                  aria-describedby="err-negocio"
+                />
+                <p class="field__error" id="err-negocio" data-error="negocio" hidden></p>
+              </div>
+            </div>
+
+            <div class="quote-form__row">
+              <div class="field" data-field="email">
+                <label for="f-email">Correo electrónico</label>
+                <input
+                  id="f-email"
+                  name="email"
+                  type="email"
+                  inputmode="email"
+                  autocomplete="email"
+                  maxlength="254"
+                  placeholder="nombre@tunegocio.es"
+                  required
+                  aria-describedby="err-email"
+                />
+                <p class="field__error" id="err-email" data-error="email" hidden></p>
+              </div>
+
+              <div class="field" data-field="tipo">
+                <label for="f-tipo">Tipo de proyecto</label>
+                <div class="select-wrap">
+                  <select id="f-tipo" name="tipo" required aria-describedby="err-tipo">
+                    <option value="" selected disabled>Selecciona una opción</option>
+                    {tiposProyecto.map((t) => <option value={t.value}>{t.label}</option>)}
+                  </select>
+                </div>
+                <p class="field__error" id="err-tipo" data-error="tipo" hidden></p>
+              </div>
+            </div>
+
+            <div class="field" data-field="descripcion">
+              <label for="f-descripcion">Descripción del proyecto</label>
+              <textarea
+                id="f-descripcion"
+                name="descripcion"
+                rows="5"
+                maxlength="4000"
+                placeholder="A qué se dedica tu negocio, qué secciones o funciones te gustaría incluir y si ya cuentas con web o dominio."
+                required
+                aria-describedby="err-descripcion"></textarea>
+              <p class="field__error" id="err-descripcion" data-error="descripcion" hidden></p>
+            </div>
+
+            <div class="form-alert form-alert--error" role="alert" data-form-error hidden>
+              <strong data-form-error-title>No se ha podido completar el envío</strong>
+              <p data-form-error-msg></p>
+            </div>
+
+            <div class="quote-form__actions">
+              <button type="submit" class="btn btn--primary quote-form__submit" data-submit-btn>
+                <span data-submit-label>Enviar solicitud</span>
+              </button>
+              <p class="quote-form__note">
+                Te responderemos por correo electrónico desde{' '}
+                {email ? <strong>{email}</strong> : 'nuestro correo de contacto'}.
+              </p>
+            </div>
+          </form>
+
+          <!-- Confirmación visual tras envío correcto -->
+          <div class="quote-success" role="status" aria-live="polite" data-quote-success tabindex="-1" hidden>
+            <span class="quote-success__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24">
+                <path
+                  d="M5 12.5l4.5 4.5L19 7.5"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </span>
+            <h3>Hemos recibido tu solicitud</h3>
+            <p>
+              Gracias por escribirnos. Revisaremos los datos de tu proyecto y te responderemos a{' '}
+              <strong data-success-email>tu correo electrónico</strong> con nuestra valoración o con cualquier
+              pregunta necesaria para preparar tu presupuesto.
+            </p>
+            <button type="button" class="btn btn--secondary" data-reset-form>
+              Enviar otra consulta
+            </button>
           </div>
         </div>
+
+        <!-- Columna lateral: Correo electrónico como alternativa directa + siguientes pasos -->
+        <aside class="contact-aside" aria-label="Contacto directo por correo">
+          {
+            email && (
+              <div class="aside-card" id="correo-directo">
+                <span class="eyebrow">Alternativa directa</span>
+                <h2>Correo electrónico</h2>
+                <p>
+                  Si prefieres escribirnos desde tu propio gestor de correo, puedes hacerlo directamente a
+                  nuestra dirección habitual.
+                </p>
+                <div class="aside-card__picker">
+                  <EmailPicker variant="contact" secondary />
+                </div>
+              </div>
+            )
+          }
+
+          <div class="aside-card aside-card--steps">
+            <span class="eyebrow">Qué ocurre después</span>
+            <h2>Cómo seguimos</h2>
+            <ol class="next-steps">
+              <li>
+                <strong>Revisamos tu caso</strong>
+                <span>Leemos lo que necesita tu negocio y comprobamos si falta algún detalle.</span>
+              </li>
+              <li>
+                <strong>Preparamos la propuesta</strong>
+                <span>Te enviamos por escrito el alcance, los plazos estimados y el presupuesto.</span>
+              </li>
+              <li>
+                <strong>Decides sin compromiso</strong>
+                <span>El proyecto solo arranca cuando apruebas la propuesta acordada.</span>
+              </li>
+            </ol>
+          </div>
+        </aside>
       </div>
     </section>
 
@@ -65,11 +220,12 @@ const preguntasClave = faq.filter((p) =>
       <div class="container">
         <div class="contact__faq">
           <div class="contact__faq-head">
+            <span class="eyebrow">Dudas habituales</span>
             <h2 id="dudas">Antes de escribirnos</h2>
           </div>
           <Faq preguntas={preguntasClave} />
           <p class="more">
-            <a class="link-arrow" href="/como-trabajamos/#faq">Más preguntas frecuentes</a>
+            <a class="link-arrow" href="/como-trabajamos/#faq">Ver todas las preguntas frecuentes</a>
           </p>
         </div>
       </div>
@@ -77,8 +233,213 @@ const preguntasClave = faq.filter((p) =>
   </div>
 </Base>
 
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-quote-form]');
+  const successBox = document.querySelector<HTMLElement>('[data-quote-success]');
+  const successEmail = document.querySelector<HTMLElement>('[data-success-email]');
+  const resetBtn = document.querySelector<HTMLButtonElement>('[data-reset-form]');
+  const errorBox = document.querySelector<HTMLElement>('[data-form-error]');
+  const errorTitle = document.querySelector<HTMLElement>('[data-form-error-title]');
+  const errorMsg = document.querySelector<HTMLElement>('[data-form-error-msg]');
+  const submitBtn = document.querySelector<HTMLButtonElement>('[data-submit-btn]');
+  const submitLabel = document.querySelector<HTMLElement>('[data-submit-label]');
+
+  if (form && submitBtn && submitLabel) {
+    type FieldName = 'nombre' | 'negocio' | 'email' | 'tipo' | 'descripcion';
+    const fieldOrder: FieldName[] = ['nombre', 'negocio', 'email', 'tipo', 'descripcion'];
+    const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+    const touched = new Set<FieldName>();
+    let isSubmitting = false;
+
+    const getControl = (name: FieldName) =>
+      form.elements.namedItem(name) as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement | null;
+
+    const validateSingle = (name: FieldName): string => {
+      const el = getControl(name);
+      const val = (el?.value || '').trim();
+
+      switch (name) {
+        case 'nombre':
+          if (!val) return 'Indica tu nombre.';
+          if (val.length < 2) return 'El nombre debe tener al menos 2 caracteres.';
+          if (val.length > 120) return 'El nombre no puede superar los 120 caracteres.';
+          return '';
+        case 'negocio':
+          if (!val) return 'Indica el nombre de tu negocio o actividad.';
+          if (val.length < 2) return 'El nombre del negocio debe tener al menos 2 caracteres.';
+          if (val.length > 160) return 'El nombre del negocio no puede superar los 160 caracteres.';
+          return '';
+        case 'email':
+          if (!val) return 'Indica un correo electrónico de contacto.';
+          if (val.length > 254 || !EMAIL_RE.test(val)) {
+            return 'Introduce una dirección de correo válida (por ejemplo, nombre@dominio.es).';
+          }
+          return '';
+        case 'tipo':
+          if (!val) return 'Selecciona el tipo de proyecto.';
+          return '';
+        case 'descripcion':
+          if (!val) return 'Cuéntanos brevemente en qué consiste el proyecto.';
+          if (val.length < 15) return 'Añade algún detalle más sobre lo que necesitas (mínimo 15 caracteres).';
+          if (val.length > 4000) return 'La descripción no puede superar los 4.000 caracteres.';
+          return '';
+      }
+    };
+
+    const setFieldError = (name: FieldName, message: string) => {
+      const wrapper = form.querySelector<HTMLElement>(`[data-field="${name}"]`);
+      const errEl = form.querySelector<HTMLElement>(`[data-error="${name}"]`);
+      const control = getControl(name);
+
+      if (wrapper) wrapper.classList.toggle('field--invalid', Boolean(message));
+      if (control) {
+        if (message) control.setAttribute('aria-invalid', 'true');
+        else control.removeAttribute('aria-invalid');
+      }
+      if (errEl) {
+        errEl.textContent = message;
+        errEl.hidden = !message;
+      }
+    };
+
+    const hideGlobalError = () => {
+      if (errorBox) errorBox.hidden = true;
+    };
+
+    const showGlobalError = (title: string, message: string) => {
+      if (errorTitle) errorTitle.textContent = title;
+      if (errorMsg) errorMsg.textContent = message;
+      if (errorBox) errorBox.hidden = false;
+    };
+
+    fieldOrder.forEach((name) => {
+      const control = getControl(name);
+      if (!control) return;
+
+      control.addEventListener('blur', () => {
+        touched.add(name);
+        setFieldError(name, validateSingle(name));
+      });
+
+      control.addEventListener('input', () => {
+        hideGlobalError();
+        if (touched.has(name)) {
+          setFieldError(name, validateSingle(name));
+        }
+      });
+
+      control.addEventListener('change', () => {
+        hideGlobalError();
+        if (touched.has(name)) {
+          setFieldError(name, validateSingle(name));
+        }
+      });
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (isSubmitting) return;
+
+      hideGlobalError();
+
+      let firstInvalid: HTMLElement | null = null;
+      for (const name of fieldOrder) {
+        touched.add(name);
+        const msg = validateSingle(name);
+        setFieldError(name, msg);
+        if (msg && !firstInvalid) {
+          firstInvalid = getControl(name);
+        }
+      }
+
+      if (firstInvalid) {
+        firstInvalid.focus();
+        return;
+      }
+
+      const hpInput = form.elements.namedItem('sitio_actual_hp') as HTMLInputElement | null;
+      const payload = {
+        nombre: (getControl('nombre')?.value || '').trim(),
+        negocio: (getControl('negocio')?.value || '').trim(),
+        email: (getControl('email')?.value || '').trim(),
+        tipo: (getControl('tipo')?.value || '').trim(),
+        descripcion: (getControl('descripcion')?.value || '').trim(),
+        sitio_actual_hp: hpInput?.value || '',
+      };
+
+      isSubmitting = true;
+      submitBtn.disabled = true;
+      submitBtn.setAttribute('aria-busy', 'true');
+      submitLabel.textContent = 'Enviando solicitud…';
+
+      try {
+        const res = await fetch('/api/presupuesto', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+          },
+          body: JSON.stringify(payload),
+        });
+
+        const data = (await res.json().catch(() => null)) as
+          | { ok?: boolean; error?: string; errors?: Partial<Record<FieldName, string>> }
+          | null;
+
+        if (!res.ok || !data?.ok) {
+          if (data?.errors) {
+            let serverFirstInvalid: HTMLElement | null = null;
+            for (const name of fieldOrder) {
+              const fieldMsg = data.errors[name] || '';
+              if (fieldMsg) {
+                setFieldError(name, fieldMsg);
+                if (!serverFirstInvalid) serverFirstInvalid = getControl(name);
+              }
+            }
+            if (serverFirstInvalid) serverFirstInvalid.focus();
+          }
+
+          showGlobalError(
+            'No hemos podido enviar la solicitud',
+            data?.error ||
+              'Se ha producido un problema al procesar el envío. Inténtalo de nuevo o escríbenos directamente por correo electrónico.',
+          );
+          return;
+        }
+
+        if (successEmail) successEmail.textContent = payload.email;
+        form.reset();
+        touched.clear();
+        fieldOrder.forEach((name) => setFieldError(name, ''));
+        form.hidden = true;
+        if (successBox) {
+          successBox.hidden = false;
+          successBox.focus();
+        }
+      } catch {
+        showGlobalError(
+          'Error de conexión',
+          'No hemos podido conectar con el servidor para enviar tu solicitud. Comprueba tu conexión o escríbenos directamente por correo electrónico.',
+        );
+      } finally {
+        isSubmitting = false;
+        submitBtn.disabled = false;
+        submitBtn.removeAttribute('aria-busy');
+        submitLabel.textContent = 'Enviar solicitud';
+      }
+    });
+
+    resetBtn?.addEventListener('click', () => {
+      if (successBox) successBox.hidden = true;
+      hideGlobalError();
+      form.hidden = false;
+      getControl('nombre')?.focus();
+    });
+  }
+</script>
+
 <style>
-  /* Ajuste local de espaciado y escala en Pide presupuesto (sin reducción global ni tocar cuerpo) */
+  /* Ajuste local de espaciado y escala en Pide presupuesto */
   .contact-page :global(.page-hero) {
     padding-block: var(--space-5) var(--space-6);
   }
@@ -91,46 +452,339 @@ const preguntasClave = faq.filter((p) =>
   }
 
   .contact-section {
-    padding-block: clamp(2.5rem, 2rem + 2.5vw, 4rem);
+    padding-block: clamp(2.5rem, 2rem + 2.5vw, 4.25rem);
   }
 
-  .contact__main,
-  .contact__faq {
-    max-width: 720px;
+  .contact-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
+    gap: var(--space-6);
+    align-items: start;
   }
 
-  .contact__main h2,
-  .contact__faq-head h2 {
-    font-size: var(--fs-xl);
-    margin-bottom: var(--space-4);
+  /* ====== Tarjeta del formulario ====== */
+  .quote-card {
+    padding: var(--space-6);
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
   }
-
-  .channel {
-    padding: var(--space-5) 0;
-    border-top: 1px solid var(--border);
+  .quote-card__head {
+    margin-bottom: var(--space-5);
+    padding-bottom: var(--space-4);
+    border-bottom: 1px solid var(--border);
   }
-  .channel:last-child {
-    padding-bottom: 0;
+  .quote-card__head .eyebrow {
+    margin-bottom: var(--space-1);
+    font-size: var(--fs-xs);
   }
-  .channel h3 {
-    font-size: var(--fs-lg);
+  .quote-card__head h2 {
     margin-bottom: var(--space-2);
+    font-size: var(--fs-xl);
   }
-  .channel p {
+  .quote-card__head p {
+    margin: 0;
+    font-size: var(--fs-sm);
     color: var(--text-soft);
   }
-  .channel__mail {
-    margin-top: var(--space-3);
+
+  .quote-form {
+    display: grid;
+    gap: var(--space-4);
+  }
+  .quote-form[hidden] {
+    display: none;
+  }
+  .quote-form__hp {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .quote-form__row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
   }
 
+  .field {
+    display: grid;
+    gap: 0.4rem;
+    align-content: start;
+  }
+  .field label {
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--c-navy);
+  }
+  .field input,
+  .field select,
+  .field textarea {
+    width: 100%;
+    min-height: 48px;
+    padding: 0.65rem 0.9rem;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font: inherit;
+    font-size: var(--fs-base);
+    line-height: 1.45;
+    transition:
+      border-color 0.16s ease,
+      background-color 0.16s ease,
+      box-shadow 0.16s ease;
+  }
+  .field textarea {
+    min-height: 132px;
+    resize: vertical;
+  }
+  .field input::placeholder,
+  .field textarea::placeholder {
+    color: #7b8396;
+  }
+  .field input:hover,
+  .field select:hover,
+  .field textarea:hover {
+    border-color: #b7ab95;
+  }
+  .field input:focus,
+  .field select:focus,
+  .field textarea:focus {
+    outline: none;
+    border-color: var(--focus);
+    background: var(--bg-alt);
+    box-shadow: 0 0 0 3px rgb(46 134 176 / 0.18);
+  }
+
+  .select-wrap {
+    position: relative;
+  }
+  .select-wrap select {
+    appearance: none;
+    padding-right: 2.5rem;
+    cursor: pointer;
+  }
+  .select-wrap::after {
+    content: '';
+    position: absolute;
+    right: 0.95rem;
+    top: 50%;
+    width: 0.55rem;
+    height: 0.55rem;
+    border-right: 2px solid var(--c-navy);
+    border-bottom: 2px solid var(--c-navy);
+    transform: translateY(-65%) rotate(45deg);
+    pointer-events: none;
+  }
+
+  .field--invalid input,
+  .field--invalid select,
+  .field--invalid textarea {
+    border-color: #b42318;
+    background: #fffbfa;
+  }
+  .field--invalid input:focus,
+  .field--invalid select:focus,
+  .field--invalid textarea:focus {
+    box-shadow: 0 0 0 3px rgb(180 35 24 / 0.16);
+  }
+  .field__error {
+    margin: 0;
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    color: #b42318;
+    line-height: 1.35;
+  }
+  .field__error[hidden] {
+    display: none;
+  }
+
+  .form-alert {
+    padding: var(--space-4);
+    border-radius: var(--radius-sm);
+    font-size: var(--fs-sm);
+  }
+  .form-alert[hidden] {
+    display: none;
+  }
+  .form-alert--error {
+    background: #fef3f2;
+    border: 1px solid #fecdca;
+    color: #7a271a;
+  }
+  .form-alert--error strong {
+    display: block;
+    margin-bottom: 0.25rem;
+    color: #912018;
+  }
+  .form-alert--error p {
+    margin: 0;
+  }
+
+  .quote-form__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-4);
+    margin-top: var(--space-2);
+  }
+  .quote-form__submit[disabled] {
+    opacity: 0.72;
+    cursor: wait;
+    transform: none;
+  }
+  .quote-form__note {
+    margin: 0;
+    font-size: var(--fs-xs);
+    color: var(--text-soft);
+    overflow-wrap: anywhere;
+  }
+
+  /* ====== Confirmación de envío ====== */
+  .quote-success {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-3);
+    padding: var(--space-5);
+    border-radius: var(--radius);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--c-blue);
+  }
+  .quote-success[hidden] {
+    display: none;
+  }
+  .quote-success:focus {
+    outline: none;
+  }
+  .quote-success__icon {
+    display: inline-grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    background: var(--c-gold);
+    color: var(--c-navy);
+  }
+  .quote-success h3 {
+    margin: 0;
+    font-size: var(--fs-xl);
+  }
+  .quote-success p {
+    margin: 0;
+    color: var(--text-soft);
+    max-width: 54ch;
+    overflow-wrap: anywhere;
+  }
+
+  /* ====== Columna lateral ====== */
+  .contact-aside {
+    display: grid;
+    gap: var(--space-5);
+  }
+  .aside-card {
+    padding: var(--space-5) var(--space-6);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border);
+    background: var(--bg-alt);
+  }
+  .aside-card .eyebrow {
+    margin-bottom: var(--space-1);
+    font-size: var(--fs-xs);
+  }
+  .aside-card h2 {
+    margin-bottom: var(--space-2);
+    font-size: var(--fs-lg);
+  }
+  .aside-card p {
+    margin: 0;
+    font-size: var(--fs-sm);
+    color: var(--text-soft);
+  }
+  .aside-card__picker {
+    margin-top: var(--space-4);
+  }
+
+  .aside-card--steps {
+    background: var(--bg);
+  }
+  .next-steps {
+    list-style: none;
+    margin: var(--space-4) 0 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-3);
+    counter-reset: paso-contacto;
+  }
+  .next-steps li {
+    counter-increment: paso-contacto;
+    position: relative;
+    padding-left: 2.3rem;
+    display: grid;
+    gap: 0.15rem;
+  }
+  .next-steps li::before {
+    content: counter(paso-contacto);
+    position: absolute;
+    left: 0;
+    top: 0.1rem;
+    display: grid;
+    place-items: center;
+    width: 1.65rem;
+    height: 1.65rem;
+    border-radius: 50%;
+    background: var(--c-navy);
+    color: var(--c-cream);
+    font-size: var(--fs-xs);
+    font-weight: 700;
+  }
+  .next-steps strong {
+    font-size: var(--fs-sm);
+    color: var(--c-navy);
+  }
+  .next-steps span {
+    font-size: var(--fs-xs);
+    color: var(--text-soft);
+    line-height: 1.45;
+  }
+
+  /* ====== FAQ inferior ====== */
+  .contact__faq {
+    max-width: 820px;
+  }
   .contact__faq-head {
     margin-bottom: var(--space-4);
   }
+  .contact__faq-head .eyebrow {
+    margin-bottom: var(--space-1);
+  }
   .contact__faq-head h2 {
     margin-bottom: 0;
+    font-size: var(--fs-xl);
   }
-
   .more {
     margin: var(--space-5) 0 0;
+  }
+
+  @media (max-width: 920px) {
+    .contact-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .quote-card,
+    .aside-card {
+      padding: var(--space-5);
+    }
+    .quote-form__row {
+      grid-template-columns: 1fr;
+    }
+    .quote-form__submit {
+      width: 100%;
+    }
   }
 </style>

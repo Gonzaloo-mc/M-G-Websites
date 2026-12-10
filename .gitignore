@@ -19,3 +19,4 @@ desktop.ini
 !.vscode/extensions.json
 .env
 .env.*
+!.env.example

@@ -1,43 +1,158 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
-import Pendiente from '../components/Pendiente.astro';
 import Faq from '../components/Faq.astro';
 import CtaFinal from '../components/CtaFinal.astro';
 import {
   propiedad,
   pasos,
+  condicionesServicio,
   factoresPresupuesto,
   desarrolloVsExternos,
   faq,
 } from '../data/contenido';
+
+const { materiales, revisiones, entrega, plazos } = condicionesServicio;
 ---
 
 <Base
   title="Cómo trabajamos"
-  description="Cómo preparamos cada presupuesto personalizado, proceso de trabajo y preguntas frecuentes. Tu dominio, tu alojamiento y tu código."
+  description="Proceso de contratación en cinco fases, presupuestos personalizados, condiciones de revisión y entrega, y preguntas frecuentes de M&G Websites."
 >
   <PageHero
     eyebrow="Cómo trabajamos"
     title="Un presupuesto estudiado para tu caso y una web que es tuya"
-    lead="Analizamos cada proyecto antes de presupuestarlo, separamos el desarrollo de los costes externos y te entregamos una web cuyo control conservas tú."
+    lead="Analizamos cada proyecto antes de presupuestarlo, trabajamos en cinco fases claras y te entregamos una web cuyo dominio, alojamiento y código quedan bajo tu control."
   >
     <nav class="subnav" aria-label="En esta página">
+      <a href="#proceso">Proceso en 5 fases</a>
+      <a href="#condiciones">Materiales, revisiones y entrega</a>
       <a href="#presupuestos">Así preparamos tu presupuesto</a>
-      <a href="#proceso">Proceso</a>
       <a href="#faq">Preguntas frecuentes</a>
     </nav>
   </PageHero>
 
-  <!-- PRESUPUESTOS -->
-  <section class="section" id="presupuestos" aria-labelledby="presupuestos-titulo">
+  <!-- 1 · PROCESO EN CINCO FASES -->
+  <section class="section section--alt" id="proceso" aria-labelledby="proceso-titulo">
+    <div class="container">
+      <div class="section__head">
+        <span class="eyebrow">Proceso · 5 fases</span>
+        <h2 id="proceso-titulo">De tu idea a tu web publicada</h2>
+        <p class="lead">
+          Cada encargo sigue un recorrido ordenado para que sepas en todo momento qué estamos haciendo, qué
+          necesitamos de tu parte y cuándo revisamos cada avance.
+        </p>
+      </div>
+
+      <ol class="timeline">
+        {
+          pasos.map((paso, i) => (
+            <li class="timeline__item">
+              <span class="card__num">{i + 1}</span>
+              <div class="timeline__content">
+                <div class="timeline__head">
+                  <h3>{paso.titulo}</h3>
+                  <span class="timeline__summary">{paso.resumen}</span>
+                </div>
+                <p>{paso.detalle}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- 2 · CONDICIONES DEL PROYECTO: MATERIALES, REVISIONES, ENTREGA Y PLAZOS -->
+  <section class="section" id="condiciones" aria-labelledby="condiciones-titulo">
+    <div class="container">
+      <div class="section__head">
+        <span class="eyebrow">Condiciones claras</span>
+        <h2 id="condiciones-titulo">Materiales, revisiones, entrega y plazos</h2>
+        <p class="lead">
+          Dejamos definidas desde el principio las reglas prácticas del proyecto para evitar sorpresas durante
+          el desarrollo y garantizar un cierre ordenado.
+        </p>
+      </div>
+
+      <div class="conditions-grid">
+        <!-- Contenidos y materiales -->
+        <article class="card cond-card" aria-labelledby="cond-materiales">
+          <span class="eyebrow">{materiales.etiqueta}</span>
+          <h3 id="cond-materiales">{materiales.titulo}</h3>
+          <p class="cond-card__intro">{materiales.intro}</p>
+          <ul class="checklist cond-card__list">
+            {materiales.puntos.map((punto) => <li>{punto}</li>)}
+          </ul>
+        </article>
+
+        <!-- Revisiones -->
+        <article class="card cond-card" aria-labelledby="cond-revisiones">
+          <span class="eyebrow">{revisiones.etiqueta}</span>
+          <h3 id="cond-revisiones">{revisiones.titulo}</h3>
+          <p class="cond-card__intro">{revisiones.intro}</p>
+
+          <div class="rounds">
+            {
+              revisiones.rondas.map((ronda) => (
+                <div class="round">
+                  <div class="round__head">
+                    <span class="round__badge">{ronda.numero}</span>
+                    <strong>{ronda.foco}</strong>
+                  </div>
+                  <p>{ronda.detalle}</p>
+                </div>
+              ))
+            }
+          </div>
+
+          <p class="cond-card__note">{revisiones.nota}</p>
+        </article>
+
+        <!-- Entrega -->
+        <article class="card cond-card" aria-labelledby="cond-entrega">
+          <span class="eyebrow">{entrega.etiqueta}</span>
+          <h3 id="cond-entrega">{entrega.titulo}</h3>
+          <p class="cond-card__intro">{entrega.intro}</p>
+          <ul class="checklist cond-card__list">
+            {entrega.puntos.map((punto) => <li>{punto}</li>)}
+          </ul>
+        </article>
+
+        <!-- Plazos -->
+        <article class="card cond-card cond-card--plazos" aria-labelledby="cond-plazos">
+          <span class="eyebrow">{plazos.etiqueta}</span>
+          <h3 id="cond-plazos">{plazos.titulo}</h3>
+          <p class="cond-card__intro">{plazos.texto}</p>
+
+          <div class="plazos-factors" aria-label="Factores que determinan el plazo">
+            <div class="plazos-factor">
+              <strong>Complejidad del proyecto</strong>
+              <span>Número de páginas, diseño a medida e integraciones requeridas.</span>
+            </div>
+            <div class="plazos-factor">
+              <strong>Entrega de materiales</strong>
+              <span>Disponibilidad de textos, logotipos, imágenes y datos del negocio.</span>
+            </div>
+            <div class="plazos-factor">
+              <strong>Tiempos de revisión</strong>
+              <span>Agilidad al recopilar y confirmar comentarios en cada ronda acordada.</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 · PRESUPUESTOS PERSONALIZADOS Y PROPIEDAD DE LA WEB -->
+  <section class="section section--alt" id="presupuestos" aria-labelledby="presupuestos-titulo">
     <div class="container">
       <div class="section__head">
         <span class="eyebrow">Presupuestos · Sin paquetes cerrados</span>
         <h2 id="presupuestos-titulo">Así preparamos tu presupuesto</h2>
         <p class="lead">
-          No publicamos precios fijos porque dos negocios rara vez parten del mismo punto ni necesitan
-          las mismas piezas. Estudiamos el alcance real antes de darte una cifra y dejamos por escrito qué
+          No publicamos precios fijos porque dos negocios rara vez parten del mismo punto ni necesitan las
+          mismas piezas. Estudiamos el alcance real antes de darte una cifra y dejamos por escrito qué
           incluye.
         </p>
       </div>
@@ -55,11 +170,6 @@ import {
             ))
           }
         </div>
-        <p class="budget-block__pending">
-          <Pendiente id="contenidosCliente" />
-          <Pendiente id="revisiones" />
-          <Pendiente id="traspaso" />
-        </p>
       </div>
 
       <!-- 2. Desarrollo vs costes externos + propiedad -->
@@ -81,7 +191,7 @@ import {
         <div class="grid grid--4 own">
           {
             propiedad.map((p) => (
-              <div class="card">
+              <div class="card own-card">
                 <h4>{p.titulo}</h4>
                 <p>{p.texto}</p>
               </div>
@@ -92,33 +202,7 @@ import {
     </div>
   </section>
 
-  <!-- PROCESO -->
-  <section class="section section--alt" id="proceso" aria-labelledby="proceso-titulo">
-    <div class="container">
-      <div class="section__head">
-        <span class="eyebrow">Proceso</span>
-        <h2 id="proceso-titulo">Paso a paso</h2>
-      </div>
-      <ol class="timeline">
-        {
-          pasos.map((paso, i) => (
-            <li>
-              <span class="card__num">{i + 1}</span>
-              <div>
-                <h3>{paso.titulo}</h3>
-                <p>{paso.detalle}</p>
-                {i === 2 && <Pendiente id="revisiones" />}
-                {i === 3 && <Pendiente id="traspaso" />}
-              </div>
-            </li>
-          ))
-        }
-      </ol>
-      <p><Pendiente id="plazos" /></p>
-    </div>
-  </section>
-
-  <!-- FAQ -->
+  <!-- 4 · PREGUNTAS FRECUENTES -->
   <section class="section" id="faq" aria-labelledby="faq-titulo">
     <div class="container">
       <div class="section__head">
@@ -144,6 +228,7 @@ import {
     border: 1px solid var(--border);
     border-radius: 999px;
     background: var(--bg-alt);
+    font-size: var(--fs-sm);
     font-weight: 500;
     text-decoration: none;
   }
@@ -151,6 +236,147 @@ import {
     border-color: var(--c-navy);
   }
 
+  /* ====== Línea de proceso en 5 fases ====== */
+  .timeline {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-4);
+    max-width: 880px;
+  }
+  .timeline__item {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--space-5);
+    padding: var(--space-5) var(--space-6);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    align-items: start;
+  }
+  .timeline .card__num {
+    margin: 0.1rem 0 0;
+  }
+  .timeline__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-1) var(--space-4);
+    margin-bottom: var(--space-2);
+  }
+  .timeline h3 {
+    font-size: var(--fs-lg);
+    margin: 0;
+  }
+  .timeline__summary {
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    color: var(--c-blue);
+  }
+  .timeline p {
+    margin: 0;
+    color: var(--text-soft);
+  }
+
+  /* ====== Condiciones del proyecto ====== */
+  .conditions-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-5);
+  }
+  .cond-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+  .cond-card .eyebrow {
+    margin-bottom: 0;
+    font-size: var(--fs-xs);
+  }
+  .cond-card h3 {
+    margin: 0;
+    font-size: clamp(1.2rem, 1.1rem + 0.4vw, 1.38rem);
+  }
+  .cond-card__intro {
+    margin: 0;
+    color: var(--text-soft);
+    font-size: var(--fs-sm);
+  }
+  .cond-card__list {
+    margin-top: var(--space-1);
+    font-size: var(--fs-sm);
+    gap: var(--space-3);
+  }
+
+  .rounds {
+    display: grid;
+    gap: var(--space-3);
+    margin-top: var(--space-1);
+  }
+  .round {
+    padding: var(--space-4);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    border: 1px solid var(--border);
+  }
+  .round__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin-bottom: var(--space-2);
+  }
+  .round__badge {
+    padding: 0.12rem 0.55rem;
+    border-radius: 999px;
+    background: var(--c-navy);
+    color: var(--c-cream);
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+  .round__head strong {
+    font-size: var(--fs-sm);
+    color: var(--c-navy);
+  }
+  .round p {
+    margin: 0;
+    font-size: var(--fs-sm);
+    color: var(--text-soft);
+  }
+  .cond-card__note {
+    margin: auto 0 0;
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--border);
+    font-size: var(--fs-xs);
+    color: var(--text-soft);
+  }
+
+  .plazos-factors {
+    display: grid;
+    gap: var(--space-3);
+    margin-top: var(--space-2);
+  }
+  .plazos-factor {
+    display: grid;
+    gap: 0.15rem;
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    border-left: 3px solid var(--c-gold);
+  }
+  .plazos-factor strong {
+    font-size: var(--fs-sm);
+    color: var(--c-navy);
+  }
+  .plazos-factor span {
+    font-size: var(--fs-xs);
+    color: var(--text-soft);
+  }
+
+  /* ====== Presupuestos ====== */
   .budget-block + .budget-block {
     margin-top: var(--space-8);
     padding-top: var(--space-7);
@@ -160,13 +386,6 @@ import {
     margin-bottom: var(--space-4);
     font-size: var(--fs-xl);
   }
-  .budget-block__pending {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-    margin-top: var(--space-4);
-  }
-
   .factors-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -178,56 +397,32 @@ import {
   .factor-card p {
     color: var(--text-soft);
   }
-
-  .card__note {
-    margin-top: var(--space-3);
-    padding-top: var(--space-3);
-    border-top: 1px solid var(--border);
-    font-size: var(--fs-sm);
-    color: var(--text-soft);
-  }
-
   .own {
     margin-top: var(--space-5);
   }
-  .own .card {
+  .own-card {
     padding: var(--space-5);
+    border-top: 3px solid var(--c-gold);
   }
-
-  .timeline {
-    list-style: none;
-    margin: 0 0 var(--space-5);
-    padding: 0;
-    display: grid;
-    gap: var(--space-5);
-    max-width: 820px;
-  }
-  .timeline li {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: var(--space-5);
-    padding: var(--space-5);
-    background: var(--bg);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-  }
-  .timeline .card__num {
-    margin: 0;
-  }
-  .timeline h3 {
-    font-size: var(--fs-lg);
-    margin-bottom: var(--space-2);
-  }
-  .timeline p {
+  .own-card p {
     color: var(--text-soft);
   }
 
   @media (max-width: 900px) {
+    .conditions-grid {
+      grid-template-columns: 1fr;
+    }
     .factors-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
+
   @media (max-width: 600px) {
+    .timeline__item {
+      grid-template-columns: 1fr;
+      gap: var(--space-3);
+      padding: var(--space-5);
+    }
     .factors-grid {
       grid-template-columns: 1fr;
     }

@@ -3,38 +3,75 @@ import Base from '../layouts/Base.astro';
 import HomeHub from '../components/HomeHub.astro';
 import StoryScene from '../components/story/StoryScene.astro';
 import StoryMorph from '../components/story/StoryMorph.astro';
-import Pendiente from '../components/Pendiente.astro';
 import CtaFinal from '../components/CtaFinal.astro';
 import { escenas } from '../data/historia';
-import { servicios, elementosOpcionales } from '../data/contenido';
+import {
+  atributosPortada,
+  servicios,
+  categoriasIncluidas,
+  calidadTecnica,
+  sobreNosotros,
+} from '../data/contenido';
 import { cta } from '../data/site';
 
 const total = escenas.length;
+
+const iconosCalidad: Record<string, string> = {
+  responsive:
+    '<rect x="3" y="4" width="13" height="10" rx="1.8"/><path d="M7 18h5M9.5 14v4"/><rect x="17" y="8" width="4.5" height="11" rx="1.2"/>',
+  rendimiento:
+    '<path d="M13 3 5 14h6l-1 7 9-11h-6l0-7Z"/>',
+  seo:
+    '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/><path d="M8 10.5h5M10.5 8v5"/>',
+  metadatos:
+    '<path d="M4 6h16M4 11h10M4 16h13"/><circle cx="18.5" cy="11" r="1.5"/>',
+  accesibilidad:
+    '<path d="M4 12s3.2-6 8-6 8 6 8 6-3.2 6-8 6-8-6-8-6Z"/><circle cx="12" cy="12" r="2.5"/>',
+};
 ---
 
 <Base>
   <HomeHub slot="header" />
 
-  <!-- 1 · TITULAR PRINCIPAL + APERTURA DEL RECORRIDO -->
+  <!-- 1 · TITULAR PRINCIPAL + PRESENTACIÓN COMERCIAL + APERTURA DEL RECORRIDO -->
   <section class="opening" aria-labelledby="hero-titulo">
     <div class="container">
-      <h1 id="hero-titulo" class="opening__hero">
-        Tu negocio merece una web <span class="opening__highlight">a la altura</span> de tu trabajo
-      </h1>
+      <div class="opening__top">
+        <h1 id="hero-titulo" class="opening__hero">
+          Tu negocio merece una web <span class="opening__highlight">a la altura</span> de tu trabajo
+        </h1>
+
+        <p class="opening__subtitle">
+          En M&G diseñamos y desarrollamos páginas web a medida para negocios de cualquier sector.
+        </p>
+
+        <ul class="opening__attributes" aria-label="Principios de trabajo de M&G Websites">
+          {
+            atributosPortada.map((atributo) => (
+              <li class="opening__attr">
+                <span class="opening__attr-dot" aria-hidden="true" />
+                <span>{atributo}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
 
       <div class="opening__grid">
         <h2 id="apertura-titulo">Cuando alguien busca lo que ofreces, ¿qué encuentra?</h2>
 
         <div class="opening__body">
           <p class="opening__fact">
-            En España, 7 de cada 10 personas de entre 16 y 74 años buscaron información sobre productos o
-            servicios en internet en los tres meses anteriores a la encuesta del INE de 2025.{' '}
+            En España, el 97,6&nbsp;% de las personas de entre 16 y 74 años utilizó internet en los tres
+            meses anteriores a la encuesta de 2026 (el 93,4&nbsp;% a diario) y el 65,7&nbsp;% compró por
+            internet por motivos particulares.{' '}
             <a
               class="opening__source"
-              href="https://ine.es/prensa/anexo_tablas/es/TICH2025.xlsx"
+              href="https://www.ine.es/dyngs/INEbase/operacion.htm?c=Estadistica_C&cid=1254736176741&menu=ultiDatos&idp=1254735976608"
+              target="_blank"
               rel="noopener noreferrer"
             >
-              Fuente: INE
+              Fuente: INE · Encuesta TIC en Hogares 2026
             </a>
           </p>
           <p class="opening__lead">
@@ -47,10 +84,9 @@ const total = escenas.length;
     </div>
   </section>
 
-  <!-- 2 · RECORRIDO: 5 ESCENAS ESTÁTICAS + CIERRE EN TRANSICIÓN A «QUÉ HACEMOS» -->
+  <!-- 2 · RECORRIDO: 5 ESCENAS + CIERRE EN TRANSICIÓN A «QUÉ HACEMOS» -->
   <section class="section section--alt story" aria-label="Recorrido: de materiales sueltos a una web propia">
     <div class="container">
-
       <!-- Recorrido 1→5: continuo con el scroll si hay soporte; si no o con menos movimiento, 5 viñetas estáticas -->
       <StoryMorph escenas={escenas} />
       <div class="morph-fallback">
@@ -115,26 +151,34 @@ const total = escenas.length;
             <div class="section__head services-head__main">
               <p class="lead">
                 Diseñamos la web que tu negocio necesita, sin paquetes cerrados. Cada proyecto se estudia y se
-                presupuesta a medida.
+                presupuesta a medida según tu punto de partida.
               </p>
             </div>
 
             <p class="services-head__note">
-              En el primer trimestre de 2026, tenía página web el 82,9&nbsp;% de las empresas de 10 o más
-              empleados con conexión a internet. Entre las de menos de 10 empleados, el 36,2&nbsp;%,{' '}
+              En el primer trimestre de 2026 disponía de sitio o página web el 82,9&nbsp;% de las empresas de
+              10 o más empleados con conexión a internet en España, frente al 36,2&nbsp;% entre las de menos
+              de 10 empleados (
               <a
                 href="https://www.ine.es/dyngs/INEbase/operacion.htm?c=Estadistica_C&cid=1254736176743&menu=ultiDatos&idp=1254735576799"
+                target="_blank"
                 rel="noopener noreferrer"
               >
-                según el INE
-              </a>.
+                INE, Encuesta TIC y comercio electrónico en las empresas 2025–1T 2026
+              </a>
+              ).
             </p>
           </div>
 
-          <div class="grid grid--3">
+          <!-- Las tres soluciones principales -->
+          <div class="grid grid--3 services-solutions">
             {
-              servicios.map((s) => (
-                <article class="card">
+              servicios.map((s, idx) => (
+                <article class="card service-card">
+                  <div class="service-card__top">
+                    <span class="service-card__num">0{idx + 1}</span>
+                    <span class="service-card__tag">{s.etiqueta}</span>
+                  </div>
                   <h3>{s.titulo}</h3>
                   <p>{s.texto}</p>
                 </article>
@@ -142,16 +186,64 @@ const total = escenas.length;
             }
           </div>
 
-          <div class="services-optional">
-            <div>
-              <h3>Lo que tu web puede incluir</h3>
+          <!-- Qué puede incluir tu web (agrupado en tres categorías visuales) -->
+          <div class="services-optional" aria-labelledby="incluye-titulo">
+            <div class="services-optional__head">
+              <div>
+                <span class="eyebrow">Alcance adaptable</span>
+                <h3 id="incluye-titulo">Qué puede incluir tu web</h3>
+              </div>
               <p>
-                Cada negocio es distinto. Elegimos contigo lo que tiene sentido para el tuyo; ninguno de estos
-                elementos es obligatorio.
+                Las funcionalidades concretas dependen de las necesidades y del alcance de cada proyecto.
+                Definimos contigo qué piezas aportan valor real a tu actividad, sin elementos de relleno.
               </p>
             </div>
-            <ul class="checklist services-optional__list">
-              {elementosOpcionales.map((e) => <li>{e}</li>)}
+
+            <div class="include-cats">
+              {
+                categoriasIncluidas.map((cat) => (
+                  <article class={`include-cat include-cat--${cat.clave}`}>
+                    <div class="include-cat__head">
+                      <h4>{cat.titulo}</h4>
+                      <p>{cat.descripcion}</p>
+                    </div>
+                    <ul class="checklist include-cat__list">
+                      {cat.elementos.map((item) => <li>{item}</li>)}
+                    </ul>
+                  </article>
+                ))
+              }
+            </div>
+          </div>
+
+          <!-- Calidad técnica -->
+          <div class="services-tech" aria-labelledby="calidad-titulo">
+            <div class="services-tech__head">
+              <div>
+                <span class="eyebrow">Base técnica</span>
+                <h3 id="calidad-titulo">Cómo cuidamos cada desarrollo</h3>
+              </div>
+              <p>
+                Construimos cada web sobre una base técnica cuidada para que cargue rápido, se entienda bien y
+                resulte cómoda de usar, sin prometer posiciones concretas en buscadores que nadie puede
+                garantizar.
+              </p>
+            </div>
+
+            <ul class="tech-grid">
+              {
+                calidadTecnica.map((item) => (
+                  <li class="tech-item">
+                    <span class="tech-item__icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" width="20" height="20" set:html={iconosCalidad[item.clave]} />
+                    </span>
+                    <div class="tech-item__copy">
+                      <strong>{item.titulo}</strong>
+                      <span>{item.texto}</span>
+                    </div>
+                  </li>
+                ))
+              }
             </ul>
           </div>
         </div>
@@ -175,7 +267,7 @@ const total = escenas.length;
     });
   </script>
 
-  <!-- 6 · SOBRE NOSOTROS (única mención a Guadalajara en el contenido comercial) -->
+  <!-- 4 · SOBRE NOSOTROS (composición tipográfica y gráfica, sin fotografías personales) -->
   <section
     class="studio-strip section--alt"
     id="sobre-nosotros"
@@ -183,35 +275,68 @@ const total = escenas.length;
     tabindex="-1"
   >
     <div class="container">
-      <div class="studio-strip__box">
-        <div class="studio-strip__head">
-          <span class="eyebrow">Sobre nosotros · Guadalajara</span>
-          <h2 id="estudio-titulo">M&G Websites</h2>
+      <div class="studio-box">
+        <div class="studio-box__intro">
+          <div class="studio-box__heading">
+            <span class="eyebrow">Sobre nosotros · Guadalajara</span>
+            <h2 id="estudio-titulo">Diseño y desarrollo web con trato cercano y criterio propio</h2>
+          </div>
+
+          <!-- Composición gráfica editorial con recursos propios del sistema visual (sin fotos ni retratos) -->
+          <div class="studio-mark" aria-hidden="true">
+            <div class="studio-mark__bar">
+              <span class="studio-mark__dots"><i /><i /><i /></span>
+              <span class="studio-mark__coord">Guadalajara · ES</span>
+            </div>
+            <div class="studio-mark__body">
+              <span class="studio-mark__monogram">M&amp;G</span>
+              <div class="studio-mark__meta">
+                <span>Estudio de diseño y desarrollo web</span>
+                <span class="studio-mark__rule" />
+                <span class="studio-mark__tags">
+                  <b>A medida</b>
+                  <b>Sin intermediarios</b>
+                  <b>Código tuyo</b>
+                </span>
+              </div>
+            </div>
+          </div>
         </div>
-        <div class="studio-strip__body">
-          <p>
-            Somos un estudio de diseño y desarrollo web con base en Guadalajara, centrado en negocios de
-            cualquier sector. Trabajamos con trato directo, sin paquetes cerrados ni intermediarios:
-            estudiamos cada encargo a medida y entregamos una web clara cuyo dominio, alojamiento y código
-            quedan bajo control del cliente.
-          </p>
-          <Pendiente id="textos" />
+
+        <div class="studio-pillars">
+          {
+            sobreNosotros.map((bloque) => (
+              <article class="studio-pillar">
+                <div class="studio-pillar__top">
+                  <span class="studio-pillar__num">{bloque.num}</span>
+                  <span class="studio-pillar__line" aria-hidden="true" />
+                </div>
+                <h3>{bloque.titulo}</h3>
+                <p>{bloque.texto}</p>
+              </article>
+            ))
+          }
         </div>
       </div>
     </div>
   </section>
 
-  <!-- 7 · CIERRE COMERCIAL -->
+  <!-- 5 · CIERRE COMERCIAL -->
   <CtaFinal />
 </Base>
 
 <style>
-  /* Titular principal + apertura compacta */
+  /* ====== 1 · Portada y apertura ====== */
   .opening {
-    padding-block: var(--space-4) var(--space-5);
+    padding-block: var(--space-4) var(--space-6);
+  }
+  .opening__top {
+    padding-bottom: var(--space-5);
+    margin-bottom: var(--space-5);
+    border-bottom: 1px solid var(--border);
   }
   .opening__hero {
-    margin: 0 0 var(--space-5);
+    margin: 0 0 var(--space-3);
     max-width: 24ch;
     font-size: clamp(1.95rem, 1.35rem + 2.4vw, 3.2rem);
     line-height: 1.1;
@@ -223,6 +348,42 @@ const total = escenas.length;
     text-decoration-thickness: 0.12em;
     text-underline-offset: 0.14em;
   }
+  .opening__subtitle {
+    margin: 0 0 var(--space-4);
+    max-width: 58ch;
+    font-size: var(--fs-lg);
+    color: var(--text);
+  }
+  .opening__attributes {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-3);
+  }
+  .opening__attr {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.36rem 0.85rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--bg-alt);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--c-navy);
+    line-height: 1.3;
+  }
+  .opening__attr-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--c-gold);
+    box-shadow: 0 0 0 2px rgb(242 156 13 / 0.22);
+    flex-shrink: 0;
+  }
+
   .opening__grid {
     display: grid;
     grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
@@ -248,7 +409,6 @@ const total = escenas.length;
   .opening__source {
     font-size: var(--fs-xs);
     color: var(--text-soft);
-    white-space: nowrap;
   }
   .opening__lead {
     margin: 0;
@@ -256,27 +416,10 @@ const total = escenas.length;
     color: var(--text);
   }
 
-  /* Recorrido estático + transición contenida hacia «Qué hacemos» */
+  /* ====== 2 · Recorrido / Scrollytelling ====== */
   .story {
     padding-top: var(--space-5);
     padding-bottom: clamp(2.5rem, 2rem + 2.5vw, 4.25rem);
-  }
-  .story__demo-note {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-    margin: 0 0 var(--space-2);
-    font-size: var(--fs-xs);
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--c-blue);
-  }
-  .story__demo-note::after {
-    content: '';
-    flex: 1;
-    height: 1px;
-    background: var(--border);
   }
   .story :global(.morph-fallback > .scene:first-child) {
     padding-top: var(--space-4);
@@ -306,6 +449,7 @@ const total = escenas.length;
     color: var(--text-soft);
   }
 
+  /* ====== 3 · Servicios (#que-hacemos) ====== */
   .section--after-story {
     padding-block: clamp(2.25rem, 1.8rem + 2vw, 3.25rem);
   }
@@ -381,7 +525,7 @@ const total = escenas.length;
 
   .services-head {
     display: grid;
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
     gap: var(--space-6);
     align-items: center;
     padding-top: var(--space-5);
@@ -401,121 +545,415 @@ const total = escenas.length;
     border-left: 2px solid var(--border);
     font-size: var(--fs-sm);
     color: var(--text-soft);
-    max-width: 44ch;
+    max-width: 48ch;
   }
 
+  /* Tres soluciones principales */
+  .service-card {
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+    border-top: 3px solid var(--c-blue);
+  }
+  .service-card:nth-child(2) {
+    border-top-color: var(--c-gold);
+  }
+  .service-card:nth-child(3) {
+    border-top-color: var(--c-navy);
+  }
+  .service-card__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    margin-bottom: var(--space-3);
+  }
+  .service-card__num {
+    padding: 0.05rem 0.42rem;
+    border-radius: 4px;
+    border: 1px solid currentColor;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--c-blue);
+  }
+  .service-card__tag {
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-soft);
+  }
+  .service-card h3 {
+    font-size: clamp(1.15rem, 1.06rem + 0.3vw, 1.25rem);
+    margin-bottom: var(--space-2);
+  }
+  .service-card p {
+    color: var(--text-soft);
+  }
+
+  /* Qué puede incluir tu web (categorías visuales) */
   .services-optional {
     display: grid;
     gap: var(--space-5);
-    margin-top: var(--space-5);
-    padding: var(--space-5) var(--space-6);
-    background: var(--bg);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-  }
-  .services-optional > div {
-    max-width: 62ch;
-  }
-  .services-disclosure__body .card h3,
-  .services-optional h3 {
-    font-size: clamp(1.125rem, 1.06rem + 0.22vw, 1.1875rem);
-    line-height: 1.25;
-    margin-bottom: var(--space-2);
-  }
-  .services-optional p {
-    margin: 0;
-    color: var(--text-soft);
-  }
-  .services-optional__list {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-3) var(--space-5);
-  }
-
-  .section__more {
-    margin: var(--space-6) 0 0;
-  }
-  #que-hacemos:focus,
-  #tu-web-es-tuya:focus,
-  #sobre-nosotros:focus {
-    outline: none;
-  }
-
-  .steps {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-  }
-
-  .studio-strip {
-    padding-block: var(--space-7);
-  }
-  .studio-strip__box {
-    display: grid;
-    grid-template-columns: minmax(0, 0.65fr) minmax(0, 1.35fr);
-    gap: var(--space-6);
-    align-items: start;
+    margin-top: var(--space-6);
     padding: var(--space-6);
     background: var(--bg);
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
   }
-  .studio-strip__head .eyebrow {
+  .services-optional__head,
+  .services-tech__head {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: var(--space-5);
+    align-items: end;
+  }
+  .services-optional__head .eyebrow,
+  .services-tech__head .eyebrow {
     margin-bottom: var(--space-1);
     font-size: var(--fs-xs);
-    line-height: 1.3;
-    letter-spacing: 0.07em;
   }
-  .studio-strip__head h2 {
+  .services-optional__head h3,
+  .services-tech__head h3 {
     margin: 0;
-    font-size: clamp(1.3rem, 1.15rem + 0.6vw, 1.55rem);
-    line-height: 1.2;
+    font-size: clamp(1.2rem, 1.08rem + 0.45vw, 1.4rem);
   }
-  .studio-strip__body p {
-    margin-bottom: var(--space-3);
+  .services-optional__head p,
+  .services-tech__head p {
+    margin: 0;
+    font-size: var(--fs-sm);
     color: var(--text-soft);
-    max-width: 64ch;
   }
 
+  .include-cats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+  .include-cat {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding: var(--space-5);
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+  .include-cat__head {
+    padding-bottom: var(--space-3);
+    border-bottom: 1px solid var(--border);
+  }
+  .include-cat__head h4 {
+    margin: 0 0 var(--space-1);
+    font-size: var(--fs-base);
+    color: var(--c-navy);
+  }
+  .include-cat__head p {
+    margin: 0;
+    font-size: var(--fs-xs);
+    color: var(--text-soft);
+    line-height: 1.45;
+  }
+  .include-cat__list {
+    font-size: var(--fs-sm);
+    gap: var(--space-2);
+  }
+
+  /* Calidad técnica */
+  .services-tech {
+    display: grid;
+    gap: var(--space-5);
+    margin-top: var(--space-5);
+    padding: var(--space-6);
+    background: var(--c-navy);
+    color: var(--text-on-dark);
+    border-radius: var(--radius-lg);
+  }
+  .services-tech__head .eyebrow {
+    color: var(--c-gold);
+  }
+  .services-tech__head p {
+    color: var(--text-on-dark-soft);
+  }
+  .tech-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--space-3);
+  }
+  .tech-item {
+    display: grid;
+    gap: var(--space-3);
+    align-content: start;
+    padding: var(--space-4);
+    border-radius: var(--radius);
+    background: var(--c-navy-2);
+    border: 1px solid var(--c-navy-3);
+  }
+  .tech-item__icon {
+    display: inline-grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 8px;
+    background: rgb(242 156 13 / 0.14);
+    border: 1px solid rgb(242 156 13 / 0.35);
+    color: var(--c-gold);
+  }
+  .tech-item__icon :global(svg) {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .tech-item__copy {
+    display: grid;
+    gap: 0.25rem;
+  }
+  .tech-item__copy strong {
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--text-on-dark);
+    line-height: 1.3;
+  }
+  .tech-item__copy span {
+    font-size: var(--fs-xs);
+    color: var(--text-on-dark-soft);
+    line-height: 1.45;
+  }
+
+  #que-hacemos:focus,
+  #sobre-nosotros:focus {
+    outline: none;
+  }
+
+  /* ====== 4 · Sobre nosotros (editorial y gráfico, sin fotos personales) ====== */
+  .studio-strip {
+    padding-block: var(--space-8);
+  }
+  .studio-box {
+    display: grid;
+    gap: var(--space-6);
+    padding: var(--space-7);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+  }
+  .studio-box__intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: var(--space-6);
+    align-items: center;
+    padding-bottom: var(--space-6);
+    border-bottom: 1px solid var(--border);
+  }
+  .studio-box__heading .eyebrow {
+    margin-bottom: var(--space-2);
+  }
+  .studio-box__heading h2 {
+    margin: 0;
+    font-size: clamp(1.5rem, 1.25rem + 1.1vw, 2.15rem);
+    max-width: 24ch;
+  }
+
+  .studio-mark {
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: var(--bg-alt);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .studio-mark__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: 0.55rem 0.9rem;
+    background: var(--c-navy);
+    color: var(--text-on-dark-soft);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .studio-mark__dots {
+    display: inline-flex;
+    gap: 5px;
+  }
+  .studio-mark__dots i {
+    display: block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--c-navy-3);
+  }
+  .studio-mark__dots i:nth-child(1) {
+    background: var(--c-gold);
+  }
+  .studio-mark__dots i:nth-child(2) {
+    background: var(--c-blue);
+  }
+  .studio-mark__body {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--space-4);
+    align-items: center;
+    padding: var(--space-5);
+  }
+  .studio-mark__monogram {
+    display: inline-grid;
+    place-items: center;
+    min-width: 4.1rem;
+    height: 4.1rem;
+    padding-inline: 0.75rem;
+    border-radius: var(--radius-sm);
+    background: var(--c-cream);
+    border: 1px solid var(--border);
+    color: var(--c-navy);
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .studio-mark__meta {
+    display: grid;
+    gap: 0.45rem;
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--c-navy);
+  }
+  .studio-mark__rule {
+    display: block;
+    width: 2.5rem;
+    height: 2px;
+    background: var(--c-gold);
+  }
+  .studio-mark__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+  .studio-mark__tags b {
+    padding: 0.15rem 0.55rem;
+    border-radius: 999px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--text-soft);
+  }
+
+  .studio-pillars {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-5);
+  }
+  .studio-pillar {
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-5);
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+  .studio-pillar__top {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin-bottom: var(--space-3);
+  }
+  .studio-pillar__num {
+    padding: 0.08rem 0.45rem;
+    border-radius: 4px;
+    background: var(--c-gold-soft);
+    color: var(--c-navy);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+  }
+  .studio-pillar__line {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+  .studio-pillar h3 {
+    font-size: var(--fs-lg);
+    margin-bottom: var(--space-2);
+  }
+  .studio-pillar p {
+    margin: 0;
+    font-size: var(--fs-sm);
+    color: var(--text-soft);
+    line-height: 1.6;
+  }
+
+  /* ====== Adaptación tablet y móvil ====== */
   @media (max-width: 960px) {
     .opening {
-      padding-block: var(--space-3) var(--space-4);
-    }
-    .opening__hero {
-      margin-bottom: var(--space-4);
+      padding-block: var(--space-3) var(--space-5);
     }
     .opening__grid,
-    .services-head {
+    .services-head,
+    .services-optional__head,
+    .services-tech__head,
+    .studio-box__intro {
       grid-template-columns: 1fr;
-    }
-    .services-optional__list {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
     .opening__grid {
       gap: var(--space-3);
     }
     .services-head {
       gap: var(--space-4);
-      margin-bottom: var(--space-5);
     }
-    .studio-strip__box {
+    .services-optional__head,
+    .services-tech__head {
+      gap: var(--space-2);
+    }
+    .include-cats,
+    .studio-pillars {
       grid-template-columns: 1fr;
-      gap: var(--space-3);
+    }
+    .tech-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .studio-box {
+      padding: var(--space-6);
     }
   }
+
   @media (max-width: 560px) {
+    .opening__top {
+      padding-bottom: var(--space-4);
+      margin-bottom: var(--space-4);
+    }
+    .opening__subtitle {
+      font-size: var(--fs-base);
+    }
+    .opening__attr {
+      font-size: var(--fs-xs);
+      padding: 0.32rem 0.75rem;
+    }
     .services-disclosure__summary {
       padding: var(--space-4) var(--space-5);
     }
     .services-disclosure__body {
-      padding: 0 var(--space-5) var(--space-5);
-    }
-    .services-optional__list {
-      grid-template-columns: 1fr;
+      padding: 0 var(--space-4) var(--space-5);
     }
     .story__closing,
     .services-optional,
-    .studio-strip__box {
+    .services-tech,
+    .studio-box {
       padding: var(--space-5);
+    }
+    .studio-mark__body {
+      grid-template-columns: 1fr;
+      gap: var(--space-3);
+    }
+    .tech-grid {
+      grid-template-columns: 1fr;
     }
   }
 </style>

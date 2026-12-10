@@ -12,9 +12,10 @@ import { site } from '../data/site';
 
 interface Props {
   variant?: 'contact' | 'footer';
+  secondary?: boolean;
 }
 
-const { variant = 'contact' } = Astro.props;
+const { variant = 'contact', secondary = false } = Astro.props;
 const email = site.contacto.email;
 const asunto = site.contacto.asuntoPresupuesto;
 
@@ -38,7 +39,15 @@ const mailtoHref = `mailto:${email ?? ''}?subject=${encodedSubject}`;
       )}
 
       <details class="ep__details">
-        <summary class:list={['ep__trigger', { 'btn btn--primary': variant === 'contact' }]}>
+        <summary
+          class:list={[
+            'ep__trigger',
+            {
+              'btn btn--primary': variant === 'contact' && !secondary,
+              'btn btn--secondary': variant === 'contact' && secondary,
+            },
+          ]}
+        >
           <span class="ep__trigger-text">
             {variant === 'contact' ? (
               'Escribir por correo'

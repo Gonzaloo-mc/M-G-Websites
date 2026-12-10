@@ -57,7 +57,7 @@ export const escenas: Escena[] = [
     estado: 'terminada',
     titulo: 'Tu negocio, preparado para llegar más lejos.',
     texto:
-      'Una web pensada para ordenador y móvil, con páginas y títulos claros para ayudar a Google a entender qué ofreces.',
+      'Tu propio espacio publicado y bajo tu control: una web clara en ordenador y móvil, estructurada para que los buscadores entiendan qué ofreces y tus clientes te encuentren y contacten sin rodeos.',
     descripcion:
       'Web completa en escritorio junto a una vista móvil propia: en ordenador se ven la apertura editorial con titular grande e ilustración luminosa a gran tamaño y el arranque legible de las secciones de servicios, horario, plano Cómo llegar y contacto con los mismos datos de muestra de la primera escena; en móvil, acciones grandes y directas para llamar, abrir Cómo llegar, consultar el horario y escribir.',
   },

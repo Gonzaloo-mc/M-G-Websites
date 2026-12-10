@@ -26,6 +26,7 @@ export const site = {
 export const nav = [
   { href: '/#que-hacemos', label: 'Servicios' },
   { href: '/como-trabajamos/', label: 'Cómo trabajamos' },
+  { href: '/#sobre-nosotros', label: 'Sobre nosotros' },
 ] as const;
 
 export const cta = { href: '/contacto/', label: 'Pedir presupuesto' } as const;
