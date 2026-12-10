@@ -1,0 +1,902 @@
+---
+/**
+ * Cabecera y navegación de M&G Websites (todas las páginas).
+ *
+ * - Logo centrado arriba; «Explorar» justo debajo; «Quiero mi web» en la esquina superior derecha.
+ * - Al pulsar «Explorar» se despliegan tres módulos horizontales con composición propia:
+ *   01 El estudio, 02 El proceso y 03 Servicios (en móvil siguen en horizontal, más compactos).
+ * - Variante `home`: enlaces de ancla relativos (#sobre-nosotros, #que-hacemos).
+ *   Variante `inner`: enlaces absolutos desde la raíz (/#sobre-nosotros, /#que-hacemos).
+ * - Teclado: Enter/Espacio abren; Flecha abajo entra en los módulos; flechas, Inicio y Fin se mueven
+ *   entre ellos; Escape cierra y devuelve el foco a «Explorar». Táctil: tocar fuera cierra.
+ * - Las animaciones respetan `prefers-reduced-motion`.
+ */
+import { Image } from 'astro:assets';
+import logoCompleto from '../assets/brand/logo-completo-oscuro.png';
+import { cta } from '../data/site';
+
+interface Props {
+  variant?: 'home' | 'inner';
+}
+
+const { variant = 'inner' } = Astro.props;
+const isHome = variant === 'home';
+const prefijo = isHome ? '' : '/';
+const path = Astro.url.pathname.replace(/\/?$/, '/');
+
+const modulos = [
+  {
+    num: '01',
+    clave: 'estudio',
+    etiqueta: '#estudio',
+    label: 'El estudio',
+    meta: 'Quiénes somos',
+    href: `${prefijo}#sobre-nosotros`,
+  },
+  {
+    num: '02',
+    clave: 'proceso',
+    etiqueta: '#proceso',
+    label: 'El proceso',
+    meta: 'Presupuesto y método',
+    href: '/como-trabajamos/',
+  },
+  {
+    num: '03',
+    clave: 'servicios',
+    etiqueta: '#servicios',
+    label: 'Servicios',
+    meta: 'Qué hacemos',
+    href: `${prefijo}#que-hacemos`,
+  },
+];
+
+const esActual = (href: string) => !href.includes('#') && path === href;
+---
+
+<header class={`site-nav site-nav--${variant}`} data-site-nav>
+  <div class="container nav__bar">
+    <div class="nav__brand">
+      {
+        isHome ? (
+          <div class="nav__logo">
+            <Image
+              src={logoCompleto}
+              alt="M&G Websites"
+              width={260}
+              densities={[1, 2]}
+              loading="eager"
+              fetchpriority="high"
+              class="nav__logo-img"
+            />
+          </div>
+        ) : (
+          <a class="nav__logo nav__logo--link" href="/" aria-label="M&G Websites, ir a Inicio">
+            <Image
+              src={logoCompleto}
+              alt="M&G Websites"
+              width={190}
+              densities={[1, 2]}
+              loading="eager"
+              fetchpriority="high"
+              class="nav__logo-img"
+            />
+          </a>
+        )
+      }
+
+      <button
+        type="button"
+        class="nav__trigger"
+        data-nav-trigger
+        aria-expanded="false"
+        aria-controls="nav-panel"
+      >
+        <span class="nav__cross" aria-hidden="true"></span>
+        <span class="nav__label" data-label-closed="Explorar" data-label-open="Cerrar">Explorar</span>
+      </button>
+    </div>
+
+    <a
+      class="btn btn--primary nav__cta"
+      href={cta.href}
+      aria-current={path === cta.href ? 'page' : undefined}
+    >
+      Quiero mi web
+    </a>
+  </div>
+
+  <div class="container">
+    <nav
+      id="nav-panel"
+      class="nav__panel"
+      data-nav-panel
+      data-open="false"
+      aria-label="Secciones de M&G Websites"
+      inert
+    >
+      <div class="nav__panel-inner">
+        <ul class="nav__modules">
+          {
+            modulos.map((m, i) => (
+              <li class="nav__item" style={`--i:${i}`}>
+                <a
+                  class={`mod mod--${m.clave}`}
+                  href={m.href}
+                  aria-current={esActual(m.href) ? 'page' : undefined}
+                >
+                  <span class="mod__sweep" aria-hidden="true"></span>
+
+                  <span class="mod__head">
+                    <span class="mod__num">{m.num}</span>
+                    <span class="mod__tag">{m.etiqueta}</span>
+                  </span>
+
+                  <span class={`art art--${m.clave}`} aria-hidden="true">
+                    {m.clave === 'estudio' && (
+                      <>
+                        <i class="a-bar" />
+                        <span class="a-body">
+                          <b class="a-avatar" />
+                          <span class="a-lines">
+                            <i />
+                            <i />
+                            <i />
+                          </span>
+                        </span>
+                      </>
+                    )}
+                    {m.clave === 'proceso' && (
+                      <>
+                        <i class="p-layer p-layer--1" />
+                        <i class="p-layer p-layer--2" />
+                        <i class="p-layer p-layer--3" />
+                      </>
+                    )}
+                    {m.clave === 'servicios' && (
+                      <>
+                        <i class="s-cell s-cell--1" />
+                        <i class="s-cell s-cell--2" />
+                        <i class="s-cell s-cell--3" />
+                        <i class="s-cell s-cell--4" />
+                        <i class="s-cell s-cell--5" />
+                      </>
+                    )}
+                  </span>
+
+                  <span class="mod__copy">
+                    <span class="mod__title">{m.label}</span>
+                    <span class="mod__meta">{m.meta}</span>
+                  </span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const nav = document.querySelector<HTMLElement>('[data-site-nav]');
+  const trigger = nav?.querySelector<HTMLButtonElement>('[data-nav-trigger]');
+  const panel = nav?.querySelector<HTMLElement>('[data-nav-panel]');
+  const label = nav?.querySelector<HTMLElement>('.nav__label');
+
+  if (nav && trigger && panel) {
+    const links = Array.from(panel.querySelectorAll<HTMLAnchorElement>('a'));
+    const isOpen = () => trigger.getAttribute('aria-expanded') === 'true';
+
+    const setOpen = (open: boolean) => {
+      trigger.setAttribute('aria-expanded', String(open));
+      panel.dataset.open = String(open);
+      panel.inert = !open;
+      nav.classList.toggle('is-open', open);
+      if (label) {
+        label.textContent = open
+          ? label.dataset.labelOpen || 'Cerrar'
+          : label.dataset.labelClosed || 'Explorar';
+      }
+    };
+
+    trigger.addEventListener('click', () => setOpen(!isOpen()));
+
+    trigger.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        if (!isOpen()) setOpen(true);
+        links[0]?.focus();
+      }
+    });
+
+    panel.addEventListener('keydown', (e) => {
+      const i = links.indexOf(document.activeElement as HTMLAnchorElement);
+      if (i < 0) return;
+      let next = -1;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (i + 1) % links.length;
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = (i - 1 + links.length) % links.length;
+      else if (e.key === 'Home') next = 0;
+      else if (e.key === 'End') next = links.length - 1;
+      if (next >= 0) {
+        e.preventDefault();
+        links[next].focus();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && isOpen()) {
+        setOpen(false);
+        trigger.focus();
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      if (isOpen() && e.target instanceof Node && !nav.contains(e.target)) setOpen(false);
+    });
+
+    links.forEach((link) => {
+      link.addEventListener('click', () => {
+        const href = link.getAttribute('href') || '';
+        if (href.startsWith('#')) setOpen(false);
+      });
+    });
+  }
+</script>
+
+<style>
+  .site-nav {
+    position: relative;
+    padding-block: var(--space-4) var(--space-3);
+  }
+
+  /* ====== Barra: logo centrado, «Quiero mi web» arriba a la derecha ====== */
+  .nav__bar {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    grid-template-areas: '. brand cta';
+    align-items: start;
+    column-gap: var(--space-4);
+  }
+  .nav__brand {
+    grid-area: brand;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.7rem;
+  }
+  .nav__cta {
+    grid-area: cta;
+    justify-self: end;
+    min-height: 44px;
+    padding: 0.55em 1.35em;
+    font-size: var(--fs-sm);
+    box-shadow: 0 4px 14px rgb(242 156 13 / 0.26);
+  }
+  .nav__cta[aria-current='page'] {
+    box-shadow: inset 0 0 0 2px var(--c-navy);
+  }
+
+  .nav__logo {
+    display: block;
+    line-height: 0;
+    border-radius: 8px;
+  }
+  .nav__logo--link:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 4px;
+  }
+  .nav__logo-img {
+    display: block;
+    width: var(--hub-logo-w);
+    max-width: 100%;
+    height: auto;
+  }
+  .site-nav--inner .nav__logo-img {
+    width: min(164px, 100%);
+  }
+
+  /* ====== Botón Explorar ====== */
+  .nav__trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.42rem;
+    min-height: 36px;
+    padding: 0.3rem 0.95rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font: inherit;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    line-height: 1.2;
+    cursor: pointer;
+  }
+  .nav__trigger:hover {
+    border-color: var(--c-navy);
+    background: var(--c-cream-2);
+  }
+  .nav__trigger:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+  }
+  .is-open .nav__trigger {
+    background: var(--c-navy);
+    border-color: var(--c-navy);
+    color: var(--c-cream);
+  }
+  .nav__cross {
+    position: relative;
+    width: 9px;
+    height: 9px;
+  }
+  .nav__cross::before,
+  .nav__cross::after {
+    content: '';
+    position: absolute;
+    background: currentColor;
+    border-radius: 1px;
+  }
+  .nav__cross::before {
+    left: 3.75px;
+    top: 0;
+    width: 1.5px;
+    height: 9px;
+  }
+  .nav__cross::after {
+    top: 3.75px;
+    left: 0;
+    width: 9px;
+    height: 1.5px;
+  }
+  .is-open .nav__cross {
+    transform: rotate(45deg);
+  }
+
+  /* ====== Panel desplegable ====== */
+  .nav__panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+  }
+  .nav__panel[data-open='true'] {
+    grid-template-rows: 1fr;
+    visibility: visible;
+  }
+  .nav__panel-inner {
+    min-height: 0;
+    overflow: hidden;
+    margin-inline: -0.6rem;
+    padding: 0.6rem 0.6rem 1rem;
+  }
+  .nav__panel-inner::before {
+    content: '';
+    display: block;
+    height: 1px;
+    max-width: 860px;
+    margin: 0 auto 0.95rem;
+    background: linear-gradient(90deg, transparent, var(--c-blue), transparent);
+    opacity: 0.45;
+  }
+
+  .nav__modules {
+    list-style: none;
+    margin: 0 auto;
+    padding: 0;
+    max-width: 860px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.9rem;
+  }
+  .nav__item {
+    display: grid;
+  }
+
+  /* ====== Módulo ====== */
+  .mod {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: 0.6rem;
+    min-height: 158px;
+    padding: 0.85rem 0.95rem 0.9rem;
+    border: 1px solid rgb(19 26 43 / 0.16);
+    border-radius: 14px;
+    background: var(--bg-alt);
+    color: var(--c-navy);
+    text-decoration: none;
+  }
+  .mod::before,
+  .mod::after {
+    content: '';
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-color: var(--c-blue);
+    opacity: 0.45;
+    pointer-events: none;
+  }
+  .mod::before {
+    top: 5px;
+    left: 5px;
+    border-top: 1.5px solid;
+    border-left: 1.5px solid;
+  }
+  .mod::after {
+    right: 5px;
+    bottom: 5px;
+    border-right: 1.5px solid;
+    border-bottom: 1.5px solid;
+  }
+  .mod:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+    border-radius: 14px;
+  }
+  .mod[aria-current='page'] {
+    border-color: var(--c-navy);
+    box-shadow: inset 0 3px 0 var(--c-gold);
+  }
+
+  .mod__sweep {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(110deg, transparent 30%, rgb(46 134 176 / 0.1) 50%, transparent 70%);
+    transform: translateX(-110%);
+    pointer-events: none;
+  }
+
+  .mod__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding-inline: 0.2rem;
+  }
+  .mod__num {
+    padding: 0.05rem 0.4rem;
+    border: 1px solid currentColor;
+    border-radius: 4px;
+    color: var(--c-blue);
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    line-height: 1.5;
+  }
+  .mod__tag {
+    font-size: 0.7rem;
+    letter-spacing: 0.04em;
+    color: var(--text-soft);
+  }
+  .mod__copy {
+    display: grid;
+    gap: 0.1rem;
+    padding-inline: 0.2rem;
+  }
+  .mod__title {
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  .mod__meta {
+    font-size: 0.78rem;
+    line-height: 1.25;
+    color: var(--text-soft);
+  }
+
+  /* ====== Composiciones gráficas ====== */
+  .art {
+    position: relative;
+    align-self: center;
+    width: 100%;
+    height: 58px;
+  }
+  .art i,
+  .art b {
+    display: block;
+  }
+
+  /* 01 · El estudio: ventana con cabecera, avatar y líneas de texto */
+  .art--estudio {
+    display: grid;
+    grid-template-rows: 10px 1fr;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--bg);
+  }
+  .a-bar {
+    position: relative;
+    background: var(--c-navy);
+  }
+  .a-bar::before {
+    content: '';
+    position: absolute;
+    left: 6px;
+    top: 3.5px;
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: var(--c-gold);
+    box-shadow:
+      6px 0 0 var(--c-blue),
+      12px 0 0 rgb(255 255 255 / 0.55);
+  }
+  .a-body {
+    display: grid;
+    grid-template-columns: 20px 1fr;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 8px;
+  }
+  .a-avatar {
+    width: 20px;
+    height: 20px;
+    border-radius: 5px;
+    background: var(--c-blue);
+  }
+  .a-lines {
+    display: grid;
+    gap: 4px;
+  }
+  .a-lines i {
+    height: 4px;
+    border-radius: 2px;
+    background: #cfc3ad;
+    transform-origin: left center;
+  }
+  .a-lines i:nth-child(1) {
+    width: 100%;
+    --k: 0;
+  }
+  .a-lines i:nth-child(2) {
+    width: 78%;
+    --k: 1;
+  }
+  .a-lines i:nth-child(3) {
+    width: 52%;
+    --k: 2;
+  }
+
+  /* 02 · El proceso: capas apiladas en diagonal */
+  .p-layer {
+    position: absolute;
+    width: 62%;
+    height: 30px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+  }
+  .p-layer--1 {
+    left: 0;
+    top: 26px;
+    background: var(--bg);
+  }
+  .p-layer--2 {
+    left: 19%;
+    top: 13px;
+    background: var(--bg-alt);
+    border-color: var(--c-blue);
+  }
+  .p-layer--3 {
+    left: 38%;
+    top: 0;
+    background: var(--c-navy);
+    border-color: var(--c-navy);
+  }
+  .p-layer--3::after {
+    content: '';
+    position: absolute;
+    left: 8px;
+    top: 8px;
+    width: 18px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--c-gold);
+  }
+
+  /* 03 · Servicios: rejilla de componentes */
+  .art--servicios {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 5px;
+  }
+  .s-cell {
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+  }
+  .s-cell--1 {
+    grid-row: 1 / span 2;
+    background: var(--bg-alt);
+    border-top: 4px solid var(--c-gold);
+  }
+  .s-cell--2 {
+    border-color: var(--c-blue);
+    background: var(--bg-alt);
+  }
+  .s-cell--3 {
+    background: var(--c-navy);
+    border-color: var(--c-navy);
+  }
+  .s-cell--4 {
+    background: var(--bg-alt);
+  }
+  .s-cell--5 {
+    border-style: dashed;
+  }
+
+  /* ====== Interacción (solo con puntero real o foco de teclado) ====== */
+  @media (hover: hover) {
+    .mod:hover {
+      border-color: var(--c-blue);
+      box-shadow: var(--shadow);
+      transform: translateY(-3px);
+    }
+    .mod:hover .mod__num {
+      background: var(--c-gold);
+      border-color: var(--c-gold);
+      color: var(--c-navy);
+    }
+    .mod:hover .mod__sweep {
+      transform: translateX(110%);
+    }
+    .mod:hover .a-avatar {
+      background: var(--c-gold);
+    }
+    .mod:hover .a-lines i {
+      background: var(--c-blue);
+    }
+    .mod:hover .p-layer--1 {
+      transform: translate(-5px, 6px);
+    }
+    .mod:hover .p-layer--3 {
+      transform: translate(5px, -3px);
+    }
+    .mod:hover .s-cell--3 {
+      background: var(--c-blue);
+      border-color: var(--c-blue);
+    }
+    .mod:hover .s-cell--4 {
+      transform: translateY(-2px);
+    }
+    .mod:hover .s-cell--5 {
+      border-color: var(--c-gold);
+      transform: translateY(-2px);
+    }
+  }
+  .mod:focus-visible {
+    border-color: var(--c-blue);
+  }
+  .mod:focus-visible .mod__num {
+    background: var(--c-gold);
+    border-color: var(--c-gold);
+    color: var(--c-navy);
+  }
+  .mod:focus-visible .mod__sweep {
+    transform: translateX(110%);
+  }
+
+  /* ====== Animaciones (solo si el usuario no pide menos movimiento) ====== */
+  @media (prefers-reduced-motion: no-preference) {
+    .nav__cross {
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .nav__trigger {
+      transition:
+        background-color 0.2s ease,
+        color 0.2s ease,
+        border-color 0.2s ease;
+    }
+
+    .nav__panel {
+      transition:
+        grid-template-rows 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+        visibility 0s linear 0.5s;
+    }
+    .nav__panel[data-open='true'] {
+      transition-delay: 0s;
+    }
+
+    .nav__panel-inner::before {
+      transform: scaleX(0);
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .nav__panel[data-open='true'] .nav__panel-inner::before {
+      transform: scaleX(1);
+      transition-delay: 0.05s;
+    }
+
+    .nav__item {
+      opacity: 0;
+      transform: translateY(-12px) scale(0.97);
+      transition:
+        opacity 0.25s ease,
+        transform 0.3s ease;
+    }
+    .nav__panel[data-open='true'] .nav__item {
+      opacity: 1;
+      transform: none;
+      transition:
+        opacity 0.4s ease calc(0.12s + var(--i) * 80ms),
+        transform 0.6s cubic-bezier(0.22, 1, 0.36, 1) calc(0.12s + var(--i) * 80ms);
+    }
+
+    .a-lines i {
+      transform: scaleX(0);
+      transition:
+        transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+        background-color 0.25s ease;
+    }
+    .nav__panel[data-open='true'] .a-lines i {
+      transform: scaleX(1);
+      transition-delay: calc(0.4s + var(--k) * 70ms), 0s;
+    }
+    .p-layer {
+      opacity: 0;
+      transform: translateY(8px);
+      transition:
+        opacity 0.4s ease,
+        transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .nav__panel[data-open='true'] .p-layer--1 {
+      opacity: 1;
+      transform: none;
+      transition-delay: 0.45s;
+    }
+    .nav__panel[data-open='true'] .p-layer--2 {
+      opacity: 1;
+      transform: none;
+      transition-delay: 0.55s;
+    }
+    .nav__panel[data-open='true'] .p-layer--3 {
+      opacity: 1;
+      transform: none;
+      transition-delay: 0.65s;
+    }
+    .s-cell {
+      opacity: 0;
+      transform: scale(0.85);
+      transition:
+        opacity 0.35s ease,
+        transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+        background-color 0.25s ease,
+        border-color 0.25s ease;
+    }
+    .nav__panel[data-open='true'] .s-cell {
+      opacity: 1;
+      transform: none;
+    }
+    .nav__panel[data-open='true'] .s-cell--1 {
+      transition-delay: 0.5s, 0.5s, 0s, 0s;
+    }
+    .nav__panel[data-open='true'] .s-cell--2 {
+      transition-delay: 0.58s, 0.58s, 0s, 0s;
+    }
+    .nav__panel[data-open='true'] .s-cell--3 {
+      transition-delay: 0.66s, 0.66s, 0s, 0s;
+    }
+    .nav__panel[data-open='true'] .s-cell--4 {
+      transition-delay: 0.74s, 0.74s, 0s, 0s;
+    }
+    .nav__panel[data-open='true'] .s-cell--5 {
+      transition-delay: 0.82s, 0.82s, 0s, 0s;
+    }
+
+    .mod {
+      transition:
+        border-color 0.25s ease,
+        box-shadow 0.35s ease,
+        transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .mod__sweep {
+      transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .mod__num {
+      transition:
+        background-color 0.25s ease,
+        border-color 0.25s ease,
+        color 0.25s ease;
+    }
+    .a-avatar {
+      transition: background-color 0.3s ease;
+    }
+    .mod:active {
+      transform: scale(0.98);
+    }
+  }
+
+  /* ====== Móvil: cabecera en dos filas y módulos compactos en horizontal ====== */
+  @media (max-width: 719px) {
+    .site-nav {
+      padding-block: var(--space-3) var(--space-2);
+    }
+    .nav__bar {
+      grid-template-columns: 1fr;
+      grid-template-areas:
+        'cta'
+        'brand';
+      row-gap: var(--space-2);
+    }
+    .nav__cta {
+      min-height: 40px;
+      padding: 0.45em 1.1em;
+      font-size: 0.875rem;
+    }
+    .nav__trigger {
+      min-height: 40px;
+    }
+    .site-nav--inner .nav__logo-img {
+      width: min(152px, 100%);
+    }
+
+    .nav__modules {
+      gap: 0.5rem;
+    }
+    .mod {
+      min-height: 132px;
+      gap: 0.45rem;
+      padding: 0.6rem 0.55rem 0.65rem;
+      border-radius: 12px;
+    }
+    .mod__tag,
+    .mod__meta {
+      display: none;
+    }
+    .mod__head,
+    .mod__copy {
+      padding-inline: 0.1rem;
+    }
+    .mod__title {
+      font-size: 0.9rem;
+    }
+    .art {
+      height: 46px;
+    }
+    .art--estudio {
+      grid-template-rows: 8px 1fr;
+    }
+    .a-body {
+      grid-template-columns: 14px 1fr;
+      gap: 5px;
+      padding: 4px 5px;
+    }
+    .a-avatar {
+      width: 14px;
+      height: 14px;
+    }
+    .a-lines {
+      gap: 3px;
+    }
+    .p-layer {
+      height: 22px;
+    }
+    .p-layer--1 {
+      top: 22px;
+    }
+    .p-layer--2 {
+      top: 11px;
+    }
+    .p-layer--3::after {
+      left: 5px;
+      top: 6px;
+      width: 12px;
+    }
+  }
+
+  @media (max-width: 359px) {
+    .nav__modules {
+      grid-template-columns: 1fr;
+    }
+    .mod {
+      min-height: 0;
+    }
+  }
+</style>
