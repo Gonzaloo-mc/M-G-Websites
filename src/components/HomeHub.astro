@@ -2,13 +2,13 @@
 /**
  * Navegación central de Inicio: «De una estructura de diseño a una web».
  *
- * - Módulo rectangular horizontal con esquinas redondeadas, logo original centrado
- *   (no interactivo) y control «Explorar» / «Cerrar» dentro del módulo.
- * - Estado inicial cerrado (`hidden`): sin tarjetas, sin líneas y sin reservar hueco
- *   vacío arriba. Se abre únicamente al activar «Explorar» con clic, toque o teclado.
+ * - Logo original centrado (no interactivo) con control «Explorar» / «Cerrar» debajo,
+ *   sin marco exterior ni recuadro alrededor del logo.
+ * - Estado inicial cerrado (`hidden`): sin tarjetas y sin reservar hueco vacío arriba.
+ *   Se abre únicamente al activar «Explorar» con clic, toque o teclado.
  * - Distribución abierta: «Servicios» a la izquierda (#que-hacemos), «Cómo trabajamos»
  *   arriba (/como-trabajamos/) y «Sobre nosotros» a la derecha (#sobre-nosotros);
- *   apilados debajo en móvil.
+ *   apilados debajo en móvil. Tarjetas sin flechas ni líneas de conexión.
  * - «Quiero mi web»: enlace independiente a /contacto/ en el eje central, siempre visible.
  */
 import { Image } from 'astro:assets';
@@ -51,23 +51,9 @@ const destinos: Destino[] = [
 <header class="home-hub" data-home-hub>
   <div class="container">
     <div class="hub__canvas">
-      <!-- Marcas sutiles de mesa de diseño / composición -->
-      <span class="hub__crop hub__crop--tl" aria-hidden="true"></span>
-      <span class="hub__crop hub__crop--tr" aria-hidden="true"></span>
-      <span class="hub__crop hub__crop--bl" aria-hidden="true"></span>
-      <span class="hub__crop hub__crop--br" aria-hidden="true"></span>
-      <span class="hub__axis hub__axis--x" aria-hidden="true"></span>
-      <span class="hub__axis hub__axis--y" aria-hidden="true"></span>
-
       <nav class="hub__stage" aria-label="Navegación principal de Inicio">
-        <!-- Módulo rectangular horizontal: logo estático + botón exclusivo «Explorar» -->
+        <!-- Logo estático + botón exclusivo «Explorar» -->
         <div class="hub__module">
-          <span class="hub__contour" aria-hidden="true">
-            <span class="hub__anchor hub__anchor--left"></span>
-            <span class="hub__anchor hub__anchor--top"></span>
-            <span class="hub__anchor hub__anchor--right"></span>
-          </span>
-
           <Image
             src={logoCompleto}
             alt="M&G Websites"
@@ -91,12 +77,11 @@ const destinos: Destino[] = [
           </button>
         </div>
 
-        <!-- Destinos ocultos en estado inicial: sin tarjetas, sin líneas y sin hueco reservado -->
+        <!-- Destinos ocultos en estado inicial: sin tarjetas y sin hueco reservado -->
         <div id="hub-destinos" class="hub__branches" hidden>
           {
             destinos.map((d) => (
               <div class:list={['hub__branch', `hub__branch--${d.pos}`]}>
-                <span class="hub__guide" aria-hidden="true" />
                 <a class="hub__card" href={d.href}>
                   <span class:list={['hub__thumb', `hub__thumb--${d.thumb}`]} aria-hidden="true">
                     {d.thumb === 'servicios' && (
@@ -139,10 +124,6 @@ const destinos: Destino[] = [
                     <span class="hub__card-title">{d.label}</span>
                     <span class="hub__card-meta">{d.meta}</span>
                   </span>
-
-                  <span class="hub__card-dir" aria-hidden="true">
-                    {d.href.startsWith('#') ? '↓' : '→'}
-                  </span>
                 </a>
               </div>
             ))
@@ -151,7 +132,6 @@ const destinos: Destino[] = [
 
         <!-- Acción principal independiente en el eje central, visible cerrado y abierto -->
         <div class="hub__cta-wrap">
-          <span class="hub__cta-stem" aria-hidden="true"></span>
           <a class="btn btn--primary hub__cta" href={cta.href}>Quiero mi web</a>
         </div>
       </nav>
@@ -206,65 +186,9 @@ const destinos: Destino[] = [
     padding-bottom: var(--space-1);
   }
 
-  /* Lienzo compacto: menos relleno vertical y sin hueco superior reservado */
   .hub__canvas {
     position: relative;
-    padding: 0.9rem clamp(0.9rem, 2vw, 1.75rem) 0.95rem;
-    border: 1px solid rgb(19 26 43 / 0.08);
-    border-radius: var(--radius-lg);
-    background:
-      linear-gradient(180deg, rgb(255 255 255 / 0.52), rgb(246 241 231 / 0.25)),
-      var(--bg);
-  }
-
-  .hub__crop {
-    position: absolute;
-    width: 10px;
-    height: 10px;
-    border-color: var(--c-navy-3);
-    opacity: 0.32;
-    pointer-events: none;
-  }
-  .hub__crop--tl {
-    top: 8px;
-    left: 8px;
-    border-top: 1.5px solid;
-    border-left: 1.5px solid;
-  }
-  .hub__crop--tr {
-    top: 8px;
-    right: 8px;
-    border-top: 1.5px solid;
-    border-right: 1.5px solid;
-  }
-  .hub__crop--bl {
-    bottom: 8px;
-    left: 8px;
-    border-bottom: 1.5px solid;
-    border-left: 1.5px solid;
-  }
-  .hub__crop--br {
-    bottom: 8px;
-    right: 8px;
-    border-bottom: 1.5px solid;
-    border-right: 1.5px solid;
-  }
-
-  .hub__axis {
-    position: absolute;
-    pointer-events: none;
-  }
-  .hub__axis--x {
-    left: 1.25rem;
-    right: 1.25rem;
-    top: 44%;
-    border-top: 1px dashed rgb(19 26 43 / 0.08);
-  }
-  .hub__axis--y {
-    top: 0.85rem;
-    bottom: 0.85rem;
-    left: 50%;
-    border-left: 1px dashed rgb(19 26 43 / 0.08);
+    padding: 0.9rem 0 0.95rem;
   }
 
   /* ====== Escenario ortogonal (escritorio) ====== */
@@ -279,9 +203,11 @@ const destinos: Destino[] = [
       '. cta .';
     justify-items: center;
     align-items: center;
+    column-gap: var(--space-3);
+    row-gap: var(--space-2);
   }
 
-  /* ====== Módulo rectangular horizontal con esquinas redondeadas ====== */
+  /* ====== Logo + botón, sin marco ni recuadro ====== */
   .hub__module {
     grid-area: core;
     position: relative;
@@ -289,60 +215,9 @@ const destinos: Destino[] = [
     flex-direction: column;
     align-items: center;
     justify-content: flex-start;
+    gap: 0.75rem;
     width: 296px;
-    height: 151.98px;
-    padding: 0.52rem 1rem 0.75rem;
-    border-radius: 20px;
-    background: var(--bg-alt);
-    box-shadow: var(--shadow);
-  }
-
-  /* Contorno fino rectangular con guía interior y 3 puntos de anclaje ortogonales */
-  .hub__contour {
-    position: absolute;
-    inset: 0;
-    border-radius: 20px;
-    border: 1.25px solid var(--c-navy);
-    pointer-events: none;
-  }
-  .hub__contour::after {
-    content: '';
-    position: absolute;
-    inset: 6px;
-    border-radius: 14px;
-    border: 1px dashed var(--border);
-  }
-
-  /* Puntos de anclaje adaptados al contorno rectangular (ocultos o discretos hasta abrir, o sutiles en el marco) */
-  .hub__anchor {
-    position: absolute;
-    width: 8px;
-    height: 8px;
-    border-radius: 2px;
-    background: var(--bg-alt);
-    border: 1.5px solid var(--c-navy);
-    transition:
-      background-color 0.2s ease,
-      border-color 0.2s ease;
-  }
-  .hub__anchor--left {
-    left: -4.5px;
-    top: 50%;
-    transform: translateY(-50%);
-  }
-  .hub__anchor--top {
-    top: -4.5px;
-    left: 50%;
-    transform: translateX(-50%);
-  }
-  .hub__anchor--right {
-    right: -4.5px;
-    top: 50%;
-    transform: translateY(-50%);
-  }
-  .is-open .hub__anchor {
-    background: var(--c-gold);
-    border-color: var(--c-navy);
+    padding: 0.52rem 1rem 0.2rem;
   }
 
   /* Logo original centrado: tamaño gobernado desde un único punto (--hub-logo-w en tokens.css) */
@@ -357,7 +232,6 @@ const destinos: Destino[] = [
   .hub__trigger {
     position: relative;
     z-index: 1;
-    margin-top: auto;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -430,18 +304,13 @@ const destinos: Destino[] = [
     flex-direction: column;
     align-items: center;
   }
-  .hub__cta-stem {
-    width: 1.5px;
-    height: 12px;
-    background: var(--border);
-  }
   .hub__cta {
     min-height: 44px;
     padding: 0.58em 1.5em;
     box-shadow: 0 4px 14px rgb(242 156 13 / 0.22);
   }
 
-  /* ====== Destinos y conexiones cortas ====== */
+  /* ====== Destinos ====== */
   .hub__branches {
     display: contents;
   }
@@ -456,60 +325,19 @@ const destinos: Destino[] = [
   .hub__branch--left {
     grid-area: left;
     justify-self: end;
-    flex-direction: row-reverse;
   }
   .hub__branch--top {
     grid-area: top;
     justify-self: center;
-    flex-direction: column-reverse;
   }
   .hub__branch--right {
     grid-area: right;
     justify-self: start;
-    flex-direction: row;
-  }
-
-  .hub__guide {
-    position: relative;
-    flex: none;
-    background: var(--c-navy);
-  }
-  .hub__branch--left .hub__guide,
-  .hub__branch--right .hub__guide {
-    width: 32px;
-    height: 1.25px;
-  }
-  .hub__branch--top .hub__guide {
-    width: 1.25px;
-    height: 24px;
-  }
-  .hub__guide::after {
-    content: '';
-    position: absolute;
-    width: 5px;
-    height: 5px;
-    border-radius: 1px;
-    background: var(--c-navy);
-  }
-  .hub__branch--left .hub__guide::after {
-    left: 0;
-    top: 50%;
-    transform: translate(-50%, -50%);
-  }
-  .hub__branch--right .hub__guide::after {
-    right: 0;
-    top: 50%;
-    transform: translate(50%, -50%);
-  }
-  .hub__branch--top .hub__guide::after {
-    top: 0;
-    left: 50%;
-    transform: translate(-50%, -50%);
   }
 
   .hub__card {
     display: grid;
-    grid-template-columns: auto 1fr auto;
+    grid-template-columns: auto 1fr;
     align-items: center;
     gap: 0.7rem;
     width: 238px;
@@ -548,11 +376,6 @@ const destinos: Destino[] = [
     font-size: 0.76rem;
     color: var(--text-soft);
     line-height: 1.25;
-  }
-  .hub__card-dir {
-    font-weight: 600;
-    font-size: 0.95rem;
-    color: var(--c-blue);
   }
 
   /* Miniaturas de interfaz */
@@ -652,11 +475,8 @@ const destinos: Destino[] = [
     }
   }
 
-  /* ====== Móvil y tableta (< 920px): módulo centrado + despliegue apilado debajo ====== */
+  /* ====== Móvil y tableta (< 920px): logo centrado + despliegue apilado debajo ====== */
   @media (max-width: 919px) {
-    .hub__axis--x {
-      top: 76px;
-    }
     .hub__stage {
       grid-template-columns: 1fr;
       grid-template-areas:
@@ -666,8 +486,7 @@ const destinos: Destino[] = [
     }
     .hub__module {
       width: min(100%, 268px);
-      height: 141.73px;
-      padding: 0.48rem 0.9rem 0.68rem;
+      padding: 0.48rem 0.9rem 0.2rem;
     }
     .hub__trigger {
       min-height: 36px;
@@ -679,20 +498,7 @@ const destinos: Destino[] = [
       display: grid;
       gap: var(--space-2);
       width: min(100%, 360px);
-      margin-top: var(--space-3);
-      padding-top: var(--space-3);
-      border-top: 1px dashed var(--border);
-      position: relative;
-    }
-    .hub__branches::before {
-      content: '';
-      position: absolute;
-      top: -12px;
-      left: 50%;
-      width: 1.25px;
-      height: 12px;
-      background: var(--c-navy);
-      transform: translateX(-50%);
+      margin-top: var(--space-2);
     }
 
     .hub__branch,
@@ -701,10 +507,6 @@ const destinos: Destino[] = [
     .hub__branch--right {
       grid-area: auto;
       justify-self: stretch;
-      flex-direction: row;
-    }
-    .hub__guide {
-      display: none;
     }
     .hub__card,
     .hub__branch--top .hub__card {
