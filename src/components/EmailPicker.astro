@@ -1,0 +1,342 @@
+---
+/**
+ * Selector reutilizable de contacto por correo electrónico.
+ *
+ * - Centraliza destinatario (`site.contacto.email`) y asunto editable
+ *   (`site.contacto.asuntoPresupuesto`) desde `src/data/site.ts`.
+ * - Muestra siempre la dirección visible y despliega en flujo normal (sin tapar contenido en móvil)
+ *   las cuatro opciones: Gmail, Outlook web, aplicación de correo (`mailto:`) y copiar dirección.
+ * - Accesible con teclado (`Tab`, `Enter`/`Espacio`, cierre con `Escape` y aviso `aria-live`).
+ */
+import { site } from '../data/site';
+
+interface Props {
+  variant?: 'contact' | 'footer';
+}
+
+const { variant = 'contact' } = Astro.props;
+const email = site.contacto.email;
+const asunto = site.contacto.asuntoPresupuesto;
+
+const [emailUser, emailDomain] = email ? email.split('@') : ['', ''];
+const encodedTo = email ? encodeURIComponent(email) : '';
+const encodedSubject = encodeURIComponent(asunto);
+
+const gmailHref = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodedTo}&su=${encodedSubject}`;
+const outlookHref = `https://outlook.live.com/mail/0/deeplink/compose?to=${encodedTo}&subject=${encodedSubject}`;
+const mailtoHref = `mailto:${email ?? ''}?subject=${encodedSubject}`;
+---
+
+{
+  email && (
+    <div class:list={['ep', `ep--${variant}`]} data-email-picker>
+      {variant === 'contact' && (
+        <p class="ep__address-row">
+          <span class="ep__address-label">Dirección directa:</span>
+          <span class="ep__address">{email}</span>
+        </p>
+      )}
+
+      <details class="ep__details">
+        <summary class:list={['ep__trigger', { 'btn btn--primary': variant === 'contact' }]}>
+          <span class="ep__trigger-text">
+            {variant === 'contact' ? (
+              'Escribir por correo'
+            ) : (
+              <>
+                {emailUser}
+                <wbr />@{emailDomain}
+              </>
+            )}
+          </span>
+          <svg class="ep__chevron" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+            <path
+              d="M6 9l6 6 6-6"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </summary>
+
+        <div class="ep__panel">
+          <ul class="ep__list">
+            <li>
+              <a
+                class="ep__option"
+                href={gmailHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-ep-action="gmail"
+              >
+                Abrir en Gmail
+              </a>
+            </li>
+            <li>
+              <a
+                class="ep__option"
+                href={outlookHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-ep-action="outlook"
+              >
+                Abrir en Outlook web
+              </a>
+            </li>
+            <li>
+              <a class="ep__option" href={mailtoHref} data-ep-action="mailto">
+                Usar mi aplicación de correo
+              </a>
+            </li>
+            <li>
+              <button
+                type="button"
+                class="ep__option ep__option--copy"
+                data-copy-email={email}
+                data-ep-action="copy"
+              >
+                Copiar dirección
+              </button>
+            </li>
+          </ul>
+          <p class="ep__feedback" role="status" aria-live="polite" data-copy-feedback hidden></p>
+        </div>
+      </details>
+    </div>
+  )
+}
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-email-picker]').forEach((root) => {
+    const details = root.querySelector<HTMLDetailsElement>('.ep__details');
+    const summary = root.querySelector<HTMLElement>('.ep__trigger');
+    const copyBtn = root.querySelector<HTMLButtonElement>('[data-copy-email]');
+    const feedback = root.querySelector<HTMLElement>('[data-copy-feedback]');
+    let timer: number | undefined;
+
+    root.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && details?.open) {
+        e.stopPropagation();
+        details.open = false;
+        summary?.focus();
+      }
+    });
+
+    copyBtn?.addEventListener('click', async () => {
+      const addr = copyBtn.dataset.copyEmail || '';
+      if (!addr) return;
+
+      let copied = false;
+      try {
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(addr);
+          copied = true;
+        }
+      } catch {
+        copied = false;
+      }
+
+      if (!copied) {
+        const ta = document.createElement('textarea');
+        ta.value = addr;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        const legacyExec = Reflect.get(document, 'execCommand') as
+          | ((cmd: string) => boolean)
+          | undefined;
+        copied = Boolean(legacyExec?.call(document, 'copy'));
+        document.body.removeChild(ta);
+      }
+
+      if (feedback) {
+        feedback.textContent = copied
+          ? `Dirección copiada: ${addr}`
+          : `No se pudo copiar automáticamente: ${addr}`;
+        feedback.hidden = false;
+        window.clearTimeout(timer);
+        timer = window.setTimeout(() => {
+          feedback.hidden = true;
+        }, 3500);
+      }
+    });
+  });
+</script>
+
+<style>
+  .ep {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .ep__address-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.35rem 0.5rem;
+    margin: 0;
+    font-size: var(--fs-sm);
+    color: var(--text-soft);
+  }
+  .ep__address {
+    font-weight: 600;
+    color: var(--text);
+    word-break: break-all;
+  }
+
+  .ep__details {
+    justify-self: start;
+    width: 100%;
+  }
+
+  .ep__trigger {
+    list-style: none;
+    cursor: pointer;
+    user-select: none;
+  }
+  .ep__trigger::-webkit-details-marker {
+    display: none;
+  }
+  .ep--contact .ep__trigger {
+    width: fit-content;
+  }
+
+  .ep__chevron {
+    flex-shrink: 0;
+    transition: transform 0.18s ease;
+  }
+  .ep__details[open] .ep__chevron {
+    transform: rotate(180deg);
+  }
+
+  /* Panel en flujo normal para no tapar nunca contenido en móvil ni salirse en el footer */
+  .ep__panel {
+    margin-top: var(--space-3);
+    padding: var(--space-3);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: var(--bg-alt);
+    max-width: 520px;
+  }
+
+  .ep__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+  }
+
+  .ep__option {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    width: 100%;
+    min-height: 42px;
+    padding: 0.5rem 0.8rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font: inherit;
+    font-size: var(--fs-sm);
+    font-weight: 500;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      border-color 0.16s ease,
+      background-color 0.16s ease;
+  }
+  .ep__option:hover {
+    border-color: var(--c-navy);
+    background: var(--bg-alt);
+  }
+  .ep__option:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  .ep__feedback {
+    margin: var(--space-2) 0 0;
+    padding: 0.35rem 0.65rem;
+    border-radius: var(--radius-sm);
+    background: var(--c-gold-soft);
+    color: var(--c-navy);
+    font-size: var(--fs-xs);
+    font-weight: 600;
+  }
+  .ep__feedback[hidden] {
+    display: none;
+  }
+
+  /* ====== Variante oscura compacta para el pie de página ====== */
+  .ep--footer {
+    gap: var(--space-2);
+  }
+  .ep--footer .ep__trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    max-width: 100%;
+    padding: 0.2rem 0;
+    color: var(--text-on-dark);
+    font-size: var(--fs-sm);
+    font-weight: 500;
+    word-break: break-word;
+  }
+  .ep--footer .ep__trigger:hover .ep__trigger-text {
+    text-decoration: underline;
+    text-decoration-color: var(--c-gold);
+  }
+  .ep--footer .ep__trigger:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+  .ep--footer .ep__chevron {
+    color: var(--c-gold);
+  }
+  .ep--footer .ep__panel {
+    margin-top: var(--space-2);
+    padding: var(--space-2);
+    background: var(--c-navy-2);
+    border-color: var(--c-navy-3);
+    max-width: 280px;
+  }
+  .ep--footer .ep__list {
+    grid-template-columns: 1fr;
+    gap: 0.38rem;
+  }
+  .ep--footer .ep__option {
+    min-height: 38px;
+    padding: 0.42rem 0.7rem;
+    background: var(--c-navy);
+    border-color: var(--c-navy-3);
+    color: var(--text-on-dark);
+    font-size: var(--fs-xs);
+  }
+  .ep--footer .ep__option:hover {
+    border-color: var(--c-gold);
+    background: var(--c-navy-2);
+  }
+  .ep--footer .ep__feedback {
+    background: rgb(242 156 13 / 0.18);
+    border: 1px solid rgb(242 156 13 / 0.45);
+    color: var(--text-on-dark);
+  }
+
+  @media (max-width: 520px) {
+    .ep__list {
+      grid-template-columns: 1fr;
+    }
+    .ep--footer .ep__panel {
+      max-width: 100%;
+    }
+  }
+</style>

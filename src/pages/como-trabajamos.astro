@@ -8,7 +8,6 @@ import {
   propiedad,
   pasos,
   factoresPresupuesto,
-  enlaceVsIntegracion,
   desarrolloVsExternos,
   faq,
 } from '../data/contenido';
@@ -63,26 +62,7 @@ import {
         </p>
       </div>
 
-      <!-- 2. Enlace básico vs integración configurada y probada -->
-      <div class="budget-block" aria-labelledby="integraciones-titulo">
-        <h3 id="integraciones-titulo" class="budget-block__title">
-          No es lo mismo un enlace básico que una integración
-        </h3>
-        <div class="grid grid--2">
-          <article class="card">
-            <h4>{enlaceVsIntegracion.enlace.titulo}</h4>
-            <p>{enlaceVsIntegracion.enlace.texto}</p>
-            <p class="card__note">{enlaceVsIntegracion.enlace.implicacion}</p>
-          </article>
-          <article class="card">
-            <h4>{enlaceVsIntegracion.integracion.titulo}</h4>
-            <p>{enlaceVsIntegracion.integracion.texto}</p>
-            <p class="card__note">{enlaceVsIntegracion.integracion.implicacion}</p>
-          </article>
-        </div>
-      </div>
-
-      <!-- 3. Desarrollo vs costes externos + propiedad -->
+      <!-- 2. Desarrollo vs costes externos + propiedad -->
       <div class="budget-block" aria-labelledby="costes-titulo">
         <h3 id="costes-titulo" class="budget-block__title">
           Desarrollo de la web frente a costes externos

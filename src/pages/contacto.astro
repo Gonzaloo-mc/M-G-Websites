@@ -3,7 +3,8 @@ import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import Pendiente from '../components/Pendiente.astro';
 import Faq from '../components/Faq.astro';
-import { faq, pasos } from '../data/contenido';
+import EmailPicker from '../components/EmailPicker.astro';
+import { faq } from '../data/contenido';
 import { site } from '../data/site';
 
 const { email } = site.contacto;
@@ -20,84 +21,96 @@ const preguntasClave = faq.filter((p) =>
   title="Pide presupuesto"
   description="Cuéntanos qué hace tu negocio y te preparamos un presupuesto personalizado, sin compromiso."
 >
-  <PageHero
-    eyebrow="Contacto"
-    title="Pide presupuesto"
-    lead="Cuéntanos qué hace tu negocio y qué necesitas. Estudiamos tu proyecto y te enviamos un presupuesto personalizado, sin compromiso."
-  />
+  <div class="contact-page">
+    <PageHero
+      eyebrow="Contacto"
+      title="Pide presupuesto"
+      lead="Cuéntanos qué hace tu negocio y qué necesitas. Estudiamos tu proyecto y te enviamos un presupuesto personalizado, sin compromiso."
+    />
 
-  <section class="section" aria-labelledby="como-contactar">
-    <div class="container contact">
-      <div class="contact__main">
-        <h2 id="como-contactar">Escríbenos</h2>
+    <section class="section contact-section" aria-labelledby="como-contactar">
+      <div class="container">
+        <div class="contact__main">
+          <h2 id="como-contactar">Escríbenos</h2>
 
-        <div class="channel">
-          <h3>Correo electrónico</h3>
-          {
-            email && (
-              <>
-                <p>Es nuestro canal directo para recibir consultas y solicitudes de presupuesto.</p>
-                <p class="channel__mail">
-                  <a class="btn btn--primary" href={`mailto:${email}`}>
-                    {email}
-                  </a>
-                </p>
-              </>
-            )
-          }
-        </div>
+          <div class="channel">
+            <h3>Correo electrónico</h3>
+            {
+              email && (
+                <>
+                  <p>Es nuestro canal directo para recibir consultas y solicitudes de presupuesto.</p>
+                  <div class="channel__mail">
+                    <EmailPicker variant="contact" />
+                  </div>
+                </>
+              )
+            }
+          </div>
 
-        <div class="channel channel--pendiente">
-          <h3>Formulario de presupuesto</h3>
-          <p>Un formulario breve para contarnos tu proyecto desde la propia página.</p>
-          <Pendiente id="formulario" />
-        </div>
+          <div class="channel channel--pendiente">
+            <h3>Formulario de presupuesto</h3>
+            <p>Un formulario breve para contarnos tu proyecto desde la propia página.</p>
+            <Pendiente id="formulario" />
+          </div>
 
-        <div class="channel channel--pendiente">
-          <h3>WhatsApp</h3>
-          <Pendiente id="whatsapp" />
+          <div class="channel channel--pendiente">
+            <h3>WhatsApp</h3>
+            <Pendiente id="whatsapp" />
+          </div>
         </div>
       </div>
+    </section>
 
-      <aside class="contact__aside" aria-labelledby="que-contarnos">
-        <h2 id="que-contarnos">Qué nos ayuda saber</h2>
-        <ul class="checklist">
-          <li>A qué se dedica tu negocio.</li>
-          <li>Qué información o canales tienes ahora (horarios, ubicación, redes o web actual).</li>
-          <li>Qué te gustaría que resolviera tu nueva web.</li>
-          <li>Si tienes alguna fecha orientativa en mente.</li>
-        </ul>
-        <p class="contact__note">No hace falta tenerlo todo definido antes de escribirnos: lo vemos contigo.</p>
-
-        <h3 class="contact__next">Qué pasa después</h3>
-        <ol class="mini-steps">
-          {pasos.slice(1).map((p) => <li><strong>{p.titulo}.</strong> {p.resumen}</li>)}
-        </ol>
-      </aside>
-    </div>
-  </section>
-
-  <section class="section section--alt" aria-labelledby="dudas">
-    <div class="container">
-      <div class="section__head">
-        <h2 id="dudas">Antes de escribirnos</h2>
+    <section class="section section--alt contact-section" aria-labelledby="dudas">
+      <div class="container">
+        <div class="contact__faq">
+          <div class="contact__faq-head">
+            <h2 id="dudas">Antes de escribirnos</h2>
+          </div>
+          <Faq preguntas={preguntasClave} />
+          <p class="more">
+            <a class="link-arrow" href="/como-trabajamos/#faq">Más preguntas frecuentes</a>
+          </p>
+        </div>
       </div>
-      <Faq preguntas={preguntasClave} />
-      <p class="more"><a class="link-arrow" href="/como-trabajamos/#faq">Más preguntas frecuentes</a></p>
-    </div>
-  </section>
+    </section>
+  </div>
 </Base>
 
 <style>
-  .contact {
-    display: grid;
-    grid-template-columns: 1.2fr 1fr;
-    gap: var(--space-7);
-    align-items: start;
+  /* Ajuste local de espaciado y escala en Pide presupuesto (sin reducción global ni tocar cuerpo) */
+  .contact-page :global(.page-hero) {
+    padding-block: var(--space-5) var(--space-6);
   }
+  .contact-page :global(.page-hero h1) {
+    font-size: clamp(2rem, 1.45rem + 2.2vw, 3rem);
+    margin-bottom: var(--space-3);
+  }
+  .contact-page :global(.page-hero .lead) {
+    margin-bottom: 0;
+  }
+
+  .contact-section {
+    padding-block: clamp(2.5rem, 2rem + 2.5vw, 4rem);
+  }
+
+  .contact__main,
+  .contact__faq {
+    max-width: 720px;
+  }
+
+  .contact__main h2,
+  .contact__faq-head h2 {
+    font-size: var(--fs-xl);
+    margin-bottom: var(--space-4);
+  }
+
   .channel {
     padding: var(--space-5) 0;
     border-top: 1px solid var(--border);
+  }
+  .channel:last-child {
+    padding-bottom: 0;
   }
   .channel h3 {
     font-size: var(--fs-lg);
@@ -108,38 +121,16 @@ const preguntasClave = faq.filter((p) =>
   }
   .channel__mail {
     margin-top: var(--space-3);
+  }
+
+  .contact__faq-head {
+    margin-bottom: var(--space-4);
+  }
+  .contact__faq-head h2 {
     margin-bottom: 0;
   }
-  .contact__aside {
-    padding: var(--space-6);
-    background: var(--bg-alt);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-  }
-  .contact__aside h2 {
-    font-size: var(--fs-xl);
-  }
-  .contact__note {
-    margin-top: var(--space-4);
-    color: var(--text-soft);
-    font-size: var(--fs-sm);
-  }
-  .contact__next {
-    margin-top: var(--space-6);
-    font-size: var(--fs-lg);
-  }
-  .mini-steps {
-    display: grid;
-    gap: var(--space-2);
-    margin: 0;
-    color: var(--text-soft);
-  }
+
   .more {
-    margin-top: var(--space-5);
-  }
-  @media (max-width: 860px) {
-    .contact {
-      grid-template-columns: 1fr;
-    }
+    margin: var(--space-5) 0 0;
   }
 </style>

@@ -1,8 +1,8 @@
 ---
 import { Image } from 'astro:assets';
 import logoClaro from '../assets/brand/logo-rectangular-claro.png';
+import EmailPicker from './EmailPicker.astro';
 import { nav, cta, site } from '../data/site';
-const { email } = site.contacto;
 ---
 
 <footer class="site-footer">
@@ -23,13 +23,7 @@ const { email } = site.contacto;
 
     <div>
       <h2 class="site-footer__title">Contacto</h2>
-      {
-        email && (
-          <p class="site-footer__contact">
-            <a href={`mailto:${email}`}>{email}</a>
-          </p>
-        )
-      }
+      <EmailPicker variant="footer" />
     </div>
 
     <div>

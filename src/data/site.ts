@@ -13,8 +13,9 @@ export const site = {
   borrador: true,
 
   contacto: {
-    /** Correo profesional confirmado. */
+    /** Correo profesional confirmado y asunto editable para borradores de presupuesto. */
     email: 'mgwebsites.contact@gmail.com' as string | null,
+    asuntoPresupuesto: 'Solicitud de presupuesto para una web',
     /** PENDIENTE (no se muestra hasta que se decida). */
     telefono: null as string | null,
     /** PENDIENTE. */
