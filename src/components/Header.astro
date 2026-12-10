@@ -2,12 +2,13 @@
 /**
  * Cabecera compacta para páginas interiores.
  *
- * - Variante contenida del módulo redondeado de Inicio (sin lienzo completo ni barra tradicional):
- *   logo centrado no interactivo y control exclusivo «Explorar» / «Cerrar».
- * - Enlace discreto «← Inicio» a `/`, siempre visible con el menú cerrado.
+ * - Logo centrado no interactivo y control exclusivo «Explorar» / «Cerrar»,
+ *   sin marco ni recuadro alrededor del logo.
+ * - Enlace discreto «Inicio» a `/`, siempre visible con el menú cerrado.
  * - Al desplegar «Explorar» muestra en la misma pestaña los destinos existentes:
  *   Servicios (/#que-hacemos), Cómo trabajamos (/como-trabajamos/),
  *   Sobre nosotros (/#sobre-nosotros) y Quiero mi web (/contacto/).
+ *   Sin flechas ni contenedor exterior.
  * - Cierra con `Escape` devolviendo el foco a «Explorar».
  */
 import { Image } from 'astro:assets';
@@ -32,10 +33,6 @@ const enlaces = [
 
     <nav class="int-hub__nav" aria-label="Navegación principal">
       <div class="int-hub__module">
-        <span class="int-hub__contour" aria-hidden="true">
-          <span class="int-hub__anchor"></span>
-        </span>
-
         <Image
           src={logoCompleto}
           alt="M&G Websites"
@@ -60,7 +57,6 @@ const enlaces = [
       </div>
 
       <div id="int-hub-destinos" class="int-hub__panel" hidden>
-        <span class="int-hub__stem" aria-hidden="true"></span>
         <div class="int-hub__menu">
           <ul class="int-hub__list">
             {
@@ -75,7 +71,6 @@ const enlaces = [
                       <span class="int-hub__item-title">{item.label}</span>
                       <span class="int-hub__item-meta">{item.meta}</span>
                     </span>
-                    <span class="int-hub__item-dir" aria-hidden="true">→</span>
                   </a>
                 </li>
               ))
@@ -143,7 +138,7 @@ const enlaces = [
     gap: var(--space-3);
   }
 
-  /* Enlace discreto «← Inicio», siempre visible con el menú cerrado */
+  /* Enlace discreto «Inicio», siempre visible con el menú cerrado */
   .int-hub__back {
     justify-self: start;
     align-self: center;
@@ -177,7 +172,7 @@ const enlaces = [
     align-items: center;
   }
 
-  /* Variante compacta del módulo redondeado de Inicio */
+  /* Logo + botón, sin marco ni recuadro */
   .int-hub__module {
     position: relative;
     display: flex;
@@ -186,41 +181,7 @@ const enlaces = [
     justify-content: center;
     gap: 0.45rem;
     width: 248px;
-    padding: 0.68rem 1.25rem 0.62rem;
-    border-radius: 18px;
-    background: var(--bg-alt);
-    box-shadow: var(--shadow);
-  }
-
-  .int-hub__contour {
-    position: absolute;
-    inset: 0;
-    border-radius: 18px;
-    border: 1.25px solid var(--c-navy);
-    pointer-events: none;
-  }
-  .int-hub__contour::after {
-    content: '';
-    position: absolute;
-    inset: 5px;
-    border-radius: 13px;
-    border: 1px dashed var(--border);
-  }
-
-  .int-hub__anchor {
-    position: absolute;
-    bottom: -4.5px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 8px;
-    height: 8px;
-    border-radius: 2px;
-    background: var(--bg-alt);
-    border: 1.5px solid var(--c-navy);
-    transition: background-color 0.2s ease;
-  }
-  .is-open .int-hub__anchor {
-    background: var(--c-gold);
+    padding: 0.68rem 1.25rem 0.3rem;
   }
 
   .int-hub__logo {
@@ -297,31 +258,21 @@ const enlaces = [
     transform: rotate(45deg);
   }
 
-  /* Despliegue compacto conectado al módulo */
+  /* Despliegue compacto, sin contenedor exterior */
   .int-hub__panel {
     display: flex;
     flex-direction: column;
     align-items: center;
     width: 100%;
+    margin-top: var(--space-2);
   }
   .int-hub__panel[hidden] {
     display: none !important;
   }
 
-  .int-hub__stem {
-    width: 1.25px;
-    height: 14px;
-    background: var(--c-navy);
-  }
-
   .int-hub__menu {
     display: grid;
     gap: var(--space-3);
-    padding: var(--space-3);
-    border-radius: var(--radius);
-    border: 1px solid var(--c-navy-3);
-    background: var(--bg-alt);
-    box-shadow: var(--shadow-lg);
     width: min(92vw, 680px);
   }
 
@@ -337,7 +288,6 @@ const enlaces = [
   .int-hub__item {
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: 0.6rem;
     height: 100%;
     padding: 0.6rem 0.8rem;
@@ -378,20 +328,9 @@ const enlaces = [
     color: var(--text-on-dark-soft);
   }
 
-  .int-hub__item-dir {
-    font-weight: 600;
-    font-size: 0.9rem;
-    color: var(--c-blue);
-  }
-  .int-hub__item[aria-current='page'] .int-hub__item-dir {
-    color: var(--c-gold);
-  }
-
   .int-hub__cta-row {
     display: flex;
     justify-content: center;
-    padding-top: var(--space-2);
-    border-top: 1px dashed var(--border);
   }
   .int-hub__cta {
     min-height: 42px;
@@ -433,7 +372,7 @@ const enlaces = [
     }
     .int-hub__module {
       width: min(100%, 236px);
-      padding: 0.62rem 1.05rem 0.58rem;
+      padding: 0.62rem 1.05rem 0.3rem;
     }
     .int-hub__logo {
       width: 152px;
